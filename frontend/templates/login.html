@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="login">
+  <section class="login-brand">
+    <div style="max-width:480px;margin:0 auto">
+      <svg class="brand-mark" style="width:48px;height:48px;color:#fff" aria-hidden="true"><use href="#i-logo"/></svg>
+      <h2 style="margin-top:var(--s3)" data-i18n="login.brand_head">{{ t('login.brand_head') }}</h2>
+      <ul class="list-plain checklist">{% for p in t('login.brand_points') %}<li data-i18n="login.brand_points.{{ loop.index0 }}">{{ p }}</li>{% endfor %}</ul>
+    </div>
+  </section>
+  <section class="login-panel">
+    <div class="login-card">
+      <h1 style="font-size:var(--fs-32)" data-i18n="login.title">{{ t('login.title') }}</h1>
+      <p class="muted" data-i18n="login.after">{{ t('login.after') }}</p>
+      <button class="btn btn-google" id="google-btn" type="button">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+        <span data-label data-i18n="login.google">{{ t('login.google') }}</span>
+      </button>
+      <div class="alert-box" id="login-error" role="alert"></div>
+      <p class="small muted" style="margin-top:var(--s3)"><span data-i18n="login.privacy">{{ t('login.privacy') }}</span> <a href="/privacy" data-i18n="login.privacy_link">{{ t('login.privacy_link') }}</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/js/login.js"></script>{% endblock %}

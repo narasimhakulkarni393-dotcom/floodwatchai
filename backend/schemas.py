@@ -29,6 +29,7 @@ class RiskSnapshotOut(BaseModel):
     probability: float
     level: Literal["Low", "Medium", "High"]
     created_at: datetime
+    features: dict | None = None  # inputs the model saw (rainfall windows, soil moisture...)
 
 
 class LocationIn(BaseModel):

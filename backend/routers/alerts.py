@@ -44,11 +44,6 @@ def send_test_alert(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if not user.email_verified:
-        raise HTTPException(
-            status_code=400,
-            detail="Please verify your email address before enabling alerts.",
-        )
     if not user.locations:
         raise HTTPException(status_code=400, detail="Set a Karnataka district first.")
 

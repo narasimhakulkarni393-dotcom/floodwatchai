@@ -1,0 +1,279 @@
+{
+  "data": {
+    "source": "SYNTHETIC: model/train.py::generate_karnataka_training_data (no real observations)",
+    "rows": 5580,
+    "positive_rate": 0.1296,
+    "months_present_train": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "months_present_test": [
+      5,
+      6
+    ],
+    "duplicate_feature_rows": 0,
+    "districts_in_both_train_and_test": 31,
+    "saved_model": "gradient_boosting"
+  },
+  "test_overall": {
+    "current_model": {
+      "n": 1116,
+      "positives": 265,
+      "accuracy": 0.7599,
+      "precision": 0.4934,
+      "recall": 0.4226,
+      "f1": 0.4553,
+      "brier": 0.1707,
+      "confusion_matrix": [
+        [
+          736,
+          115
+        ],
+        [
+          153,
+          112
+        ]
+      ],
+      "pr_auc": 0.4936,
+      "roc_auc": 0.7143
+    },
+    "baseline_rain72h_p95_rule": {
+      "n": 1116,
+      "positives": 265,
+      "accuracy": 0.4767,
+      "precision": 0.2973,
+      "recall": 0.883,
+      "f1": 0.4449,
+      "brier": 0.5233,
+      "confusion_matrix": [
+        [
+          298,
+          553
+        ],
+        [
+          31,
+          234
+        ]
+      ],
+      "pr_auc": 0.2903,
+      "roc_auc": 0.6166
+    },
+    "baseline_climatology_district_month": {
+      "n": 1116,
+      "positives": 265,
+      "accuracy": 0.7625,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "brier": 0.2005,
+      "confusion_matrix": [
+        [
+          851,
+          0
+        ],
+        [
+          265,
+          0
+        ]
+      ],
+      "pr_auc": 0.2452,
+      "roc_auc": 0.4966
+    },
+    "baseline_logistic_regression": {
+      "n": 1116,
+      "positives": 265,
+      "accuracy": 0.3306,
+      "precision": 0.2551,
+      "recall": 0.9472,
+      "f1": 0.4019,
+      "brier": 0.3913,
+      "confusion_matrix": [
+        [
+          118,
+          733
+        ],
+        [
+          14,
+          251
+        ]
+      ],
+      "pr_auc": 0.5345,
+      "roc_auc": 0.7299
+    },
+    "oracle_true_generator_prob": {
+      "n": 1116,
+      "positives": 265,
+      "accuracy": 0.8378,
+      "precision": 0.7877,
+      "recall": 0.434,
+      "f1": 0.5596,
+      "brier": 0.1328,
+      "confusion_matrix": [
+        [
+          820,
+          31
+        ],
+        [
+          150,
+          115
+        ]
+      ],
+      "pr_auc": 0.6327,
+      "roc_auc": 0.7666
+    }
+  },
+  "test_by_zone": {
+    "coastal": {
+      "n": 108,
+      "positives": 42,
+      "accuracy": 0.7037,
+      "precision": 0.6786,
+      "recall": 0.4524,
+      "f1": 0.5429,
+      "brier": 0.2007,
+      "confusion_matrix": [
+        [
+          57,
+          9
+        ],
+        [
+          23,
+          19
+        ]
+      ],
+      "pr_auc": 0.65,
+      "roc_auc": 0.7516
+    },
+    "malnad": {
+      "n": 144,
+      "positives": 56,
+      "accuracy": 0.7431,
+      "precision": 0.6727,
+      "recall": 0.6607,
+      "f1": 0.6667,
+      "brier": 0.161,
+      "confusion_matrix": [
+        [
+          70,
+          18
+        ],
+        [
+          19,
+          37
+        ]
+      ],
+      "pr_auc": 0.7389,
+      "roc_auc": 0.8339
+    },
+    "north_river_basin": {
+      "n": 468,
+      "positives": 98,
+      "accuracy": 0.7372,
+      "precision": 0.3984,
+      "recall": 0.5,
+      "f1": 0.4434,
+      "brier": 0.1862,
+      "confusion_matrix": [
+        [
+          296,
+          74
+        ],
+        [
+          49,
+          49
+        ]
+      ],
+      "pr_auc": 0.4291,
+      "roc_auc": 0.6822
+    },
+    "south_interior": {
+      "n": 324,
+      "positives": 54,
+      "accuracy": 0.8179,
+      "precision": 0.3077,
+      "recall": 0.0741,
+      "f1": 0.1194,
+      "brier": 0.1458,
+      "confusion_matrix": [
+        [
+          261,
+          9
+        ],
+        [
+          50,
+          4
+        ]
+      ],
+      "pr_auc": 0.2424,
+      "roc_auc": 0.5841
+    },
+    "urban_flooding": {
+      "n": 72,
+      "positives": 15,
+      "accuracy": 0.7639,
+      "precision": 0.375,
+      "recall": 0.2,
+      "f1": 0.2609,
+      "brier": 0.1566,
+      "confusion_matrix": [
+        [
+          52,
+          5
+        ],
+        [
+          12,
+          3
+        ]
+      ],
+      "pr_auc": 0.4371,
+      "roc_auc": 0.7088
+    }
+  },
+  "test_by_season": {
+    "jun_sep": {
+      "n": 930,
+      "positives": 248,
+      "accuracy": 0.7323,
+      "precision": 0.4978,
+      "recall": 0.4516,
+      "f1": 0.4736,
+      "brier": 0.1865,
+      "confusion_matrix": [
+        [
+          569,
+          113
+        ],
+        [
+          136,
+          112
+        ]
+      ],
+      "pr_auc": 0.5164,
+      "roc_auc": 0.7145
+    },
+    "dry": {
+      "n": 186,
+      "positives": 17,
+      "accuracy": 0.8978,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "brier": 0.0918,
+      "confusion_matrix": [
+        [
+          167,
+          2
+        ],
+        [
+          17,
+          0
+        ]
+      ],
+      "pr_auc": 0.0893,
+      "roc_auc": 0.4459
+    }
+  }
+}

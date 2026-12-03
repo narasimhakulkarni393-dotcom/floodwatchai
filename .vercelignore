@@ -1,0 +1,15 @@
+.git
+.firebase
+.pytest_cache
+tests
+alembic
+docs
+*.db
+.env
+firebase-service-account.json
+# only tool config; Vercel would install from it instead of requirements.txt
+pyproject.toml
+.env.local
+render.env.txt
+.env.vercel
+github-cron-secret.txt

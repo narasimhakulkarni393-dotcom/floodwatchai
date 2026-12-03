@@ -6,7 +6,7 @@ from sqlalchemy.orm import sessionmaker
 from backend.auth import create_unsubscribe_token
 from backend.database import Base
 from backend.models import AlertLog, District, Location, Preference, User
-from scheduler.alert_engine import dispatch_alerts_for_district
+from scheduler.alert_engine import dispatch_alerts_for_district, dispatch_digest
 
 
 class MockEmailProvider:
@@ -50,3 +50,18 @@ def test_kodagu_flood_alert_integration():
     sent_2 = dispatch_alerts_for_district(db, kodagu, "High", 0.90, provider=mock_provider)
     assert sent_2 == 0
     assert db.query(AlertLog).count() == 1
+
+    # A signed-in user with no saved location (and unverified) still gets statewide alerts
+    u_new = User(firebase_uid="n1", email="new@example.com", email_verified=False, language="en")
+    db.add(u_new)
+    db.flush()
+    db.add(Preference(user_id=u_new.id, min_level="Medium", email_enabled=True, cooldown_hours=6, unsubscribed=False, unsubscribe_token=create_unsubscribe_token(u_new.id)))
+    db.commit()
+    assert dispatch_alerts_for_district(db, kodagu, "High", 0.91, provider=mock_provider) == 1
+    assert mock_provider.sent[-1]["to"] == "new@example.com"
+
+    # Digest: Bengaluru alert -> blr user (local) + new user (statewide), one email each
+    before = len(mock_provider.sent)
+    assert dispatch_digest(db, [(kodagu, "High", 0.95), (blr, "Medium", 0.5)], provider=mock_provider) == 2
+    new_mails = mock_provider.sent[before:]
+    assert sorted(m["to"] for m in new_mails) == ["blr@example.com", "new@example.com"]

@@ -15,10 +15,22 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
       - name: Lint with Ruff
         run: ruff check .
       - name: Train baseline ML model
         run: python -m model.train
       - name: Run pytest
         run: pytest -v
+
+  production-config:
+    # Fails the build until the Search Console token is stored as a repo secret.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require Google Search Console token
+        env:
+          DEPLOY_ENV: production
+          GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
+        run: python scripts/check_site_verification.py

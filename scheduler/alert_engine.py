@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -79,9 +80,11 @@ def should_send_alert(
     probability: float,
     now: datetime | None = None,
 ) -> bool:
-    """Evaluate preferences, verification, hysteresis, cooldown, and escalation."""
-    if not user.email_verified:
-        return False
+    """Evaluate preferences, hysteresis, cooldown, and escalation.
+
+    Every user who has signed in at least once is eligible (no email-verification gate);
+    unsubscribe and email_enabled are still honoured.
+    """
     pref: Preference | None = user.preference
     if not pref or not pref.email_enabled or pref.unsubscribed:
         return False
@@ -202,6 +205,38 @@ def render_alert_email(
     return subject, html_body, text_body
 
 
+def _send_with_retry(
+    provider: EmailProvider, user: User, subject: str, html_body: str, text_body: str
+) -> tuple[str, str | None, str | None]:
+    """Send with exponential backoff. Returns (status, message_id, error)."""
+    last_error = None
+    for attempt in range(3):
+        try:
+            msg_id = provider.send(user.email, subject, html_body, text_body)
+            # SMTP without credentials is a no-op; don't record it as delivered
+            return ("not_configured" if msg_id == "smtp-dev-noop" else "sent"), msg_id, None
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            logging.getLogger("floodwatch.alerts").warning("Email to user %s failed", user.id, exc_info=True)
+            if attempt < 2:
+                time.sleep(0.5 * (2**attempt))
+    return "failed", None, last_error
+
+
+def _log(db: Session, user: User, district: District, level: str, status: str, msg_id, error) -> AlertLog:
+    log = AlertLog(
+        user_id=user.id,
+        district_id=district.id,
+        level=level,
+        channel="email",
+        status=status,
+        provider_message_id=msg_id,
+        error=error,
+    )
+    db.add(log)
+    return log
+
+
 def send_alert_to_user(
     db: Session,
     user: User,
@@ -211,39 +246,104 @@ def send_alert_to_user(
     provider: EmailProvider | None = None,
     is_test: bool = False,
 ) -> AlertLog:
-    """Send email with exponential backoff and persist result in alert_log."""
+    """Send one district's alert email and persist the result in alert_log."""
     provider = provider or get_email_provider()
     subject, html_body, text_body = render_alert_email(user, district, level, probability)
     if is_test:
         subject = f"[TEST] {subject}"
-
-    last_error = None
-    msg_id = None
-    status = "failed"
-    for attempt in range(3):
-        try:
-            msg_id = provider.send(user.email, subject, html_body, text_body)
-            status = "sent"
-            last_error = None
-            break
-        except Exception as exc:
-            last_error = str(exc)
-            if attempt < 2:
-                time.sleep(0.5 * (2**attempt))
-
-    log = AlertLog(
-        user_id=user.id,
-        district_id=district.id,
-        level=level,
-        channel="email",
-        status=status,
-        provider_message_id=msg_id,
-        error=last_error,
-    )
-    db.add(log)
+    status, msg_id, error = _send_with_retry(provider, user, subject, html_body, text_body)
+    log = _log(db, user, district, level, status, msg_id, error)
     db.commit()
     db.refresh(log)
     return log
+
+
+def render_digest_email(
+    user: User, alerts: list[tuple[District, str, float]]
+) -> tuple[str, str, str]:
+    """One email listing every alerting district (highest risk first)."""
+    if len(alerts) == 1:
+        return render_alert_email(user, *alerts[0])
+    settings = get_settings()
+    kn = user.language == "kn"
+    alerts = sorted(alerts, key=lambda a: (LEVEL_RANK.get(a[1], 0), a[2]), reverse=True)
+    n_high = sum(1 for a in alerts if a[1] == "High")
+    worst = "High" if n_high else "Medium"
+    subject = f"⚠ Flood Warning: {worst} risk in {len(alerts)} Karnataka districts"
+    colors = {"Low": "#2E7D32", "Medium": "#C77700", "High": "#B3261E"}
+
+    def name(d: District) -> str:
+        return f"{d.name_kn} ({d.name_en})" if kn else d.name_en
+
+    rows = "".join(
+        f'<tr><td style="padding:6px 8px;border-bottom:1px solid #E6E1D6;">{name(d)}</td>'
+        f'<td style="padding:6px 8px;border-bottom:1px solid #E6E1D6;color:{colors.get(lv, "#C77700")};'
+        f'font-weight:bold;">{lv} ({int(p * 100)}%)</td></tr>'
+        for d, lv, p in alerts
+    )
+    tips_src = ZONE_SAFETY_TIPS_KN if kn else ZONE_SAFETY_TIPS_EN
+    zones = list(dict.fromkeys(d.zone for d, _, _ in alerts))
+    tips = [tips_src.get(z, tips_src["south_interior"])[0] for z in zones]
+    tips_html = "".join(f"<li>{t}</li>" for t in tips)
+    unsub_token = user.preference.unsubscribe_token if user.preference else ""
+    base = settings.site_url.rstrip("/")
+    unsub_url = f"{base}/api/v1/unsubscribe?token={unsub_token}"
+    dash_url = f"{base}/dashboard"
+    html_body = f"""
+    <html><body style="font-family:Inter,Arial,sans-serif;background:#F7F5F0;color:#1F2328;padding:24px;">
+      <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E6E1D6;padding:24px;">
+        <h2 style="color:#1F4D3A;margin-top:0;">FloodWatch Karnataka — Flood Early Warning</h2>
+        <p>{len(alerts)} districts are at elevated flood risk ({n_high} High). Window: next 24–48 hours.</p>
+        <table style="border-collapse:collapse;width:100%;">{rows}</table>
+        <p><strong>Safety actions:</strong></p><ul>{tips_html}</ul>
+        <p><strong>Emergency Helplines:</strong> National {settings.helpline_national} | State {settings.helpline_state_disaster} | District Control {settings.helpline_district_control} | NDRF {settings.helpline_ndrf}</p>
+        <p><a href="{dash_url}" style="color:#1F4D3A;font-weight:bold;">Open Dashboard</a></p>
+        <hr style="border:none;border-top:1px solid #E6E1D6;">
+        <p style="font-size:12px;color:#555;">
+          AI-based prediction, not an official government warning. Always verify with KSNDMC, KSDMA and IMD Bengaluru.
+          <br>Save your district in Settings to get alerts only for it. <a href="{unsub_url}">Unsubscribe</a>
+        </p>
+      </div>
+    </body></html>
+    """
+    lines = "\n".join(f"- {name(d)}: {lv} ({int(p * 100)}%)" for d, lv, p in alerts)
+    text_body = (
+        f"FloodWatch Karnataka - {len(alerts)} districts at elevated flood risk\n\n{lines}\n\n"
+        f"Helplines: {settings.helpline_national}, {settings.helpline_state_disaster}, "
+        f"{settings.helpline_district_control}\nDashboard: {dash_url}\nUnsubscribe: {unsub_url}\n"
+    )
+    return subject, html_body, text_body
+
+
+def dispatch_digest(
+    db: Session,
+    alerts: list[tuple[District, str, float]],
+    provider: EmailProvider | None = None,
+) -> int:
+    """Send each eligible user ONE email covering all their alerting districts.
+
+    Recipients: users with a saved location in an alerting district get those districts;
+    users who signed in but saved no location get every alerting district.
+    Per-district cooldown/hysteresis still applies. Returns emails sent.
+    """
+    if not alerts:
+        return 0
+    provider = provider or get_email_provider()
+    by_id = {d.id: (d, lv, p) for d, lv, p in alerts}
+    sent = 0
+    for user in db.query(User).all():
+        mine = {loc.district_id for loc in user.locations}
+        candidates = [by_id[i] for i in (mine & by_id.keys())] if mine else list(by_id.values())
+        due = [a for a in candidates if should_send_alert(db, user, *a)]
+        if not due:
+            continue
+        subject, html_body, text_body = render_digest_email(user, due)
+        status, msg_id, error = _send_with_retry(provider, user, subject, html_body, text_body)
+        for d, lv, _ in due:  # one row per district keeps cooldown tracking per district
+            _log(db, user, d, lv, status, msg_id, error)
+        db.commit()
+        sent += status == "sent"
+    return sent
 
 
 def dispatch_alerts_for_district(
@@ -253,17 +353,5 @@ def dispatch_alerts_for_district(
     probability: float,
     provider: EmailProvider | None = None,
 ) -> int:
-    """Evaluate and send alerts to all eligible users subscribed to a district."""
-    locations = db.query(Location).filter(Location.district_id == district.id).all()
-    seen_users: set[int] = set()
-    sent_count = 0
-    for loc in locations:
-        user = loc.user
-        if user.id in seen_users:
-            continue
-        seen_users.add(user.id)
-        if should_send_alert(db, user, district, level, probability):
-            log = send_alert_to_user(db, user, district, level, probability, provider=provider)
-            if log.status == "sent":
-                sent_count += 1
-    return sent_count
+    """Single-district dispatch (used by simulate_flood and tests)."""
+    return dispatch_digest(db, [(district, level, probability)], provider=provider)

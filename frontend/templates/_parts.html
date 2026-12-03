@@ -1,0 +1,31 @@
+{% macro badge(level, t, lg=False) -%}
+<span class="badge badge-{{ level or 'none' }}{{ ' badge-lg' if lg }}" data-badge><svg class="icon icon-sm" aria-hidden="true"><use href="#{{ {'Low':'i-check','Medium':'i-alert','High':'i-shield'}.get(level, 'i-none') }}"/></svg><span>{{ t('risk.' ~ (level or 'none')) }}</span></span>
+{%- endmacro %}
+{% macro safety(t, active='urban') -%}
+<div class="tabs" data-tabs>
+  <div role="tablist" aria-label="{{ t('home.safety_title') }}">
+    {% for k in ['urban','river','malnad'] %}<button role="tab" id="tab-{{ k }}" aria-controls="panel-{{ k }}" aria-selected="{{ 'true' if k == active else 'false' }}" tabindex="{{ 0 if k == active else -1 }}" data-i18n="safety.tabs.{{ k }}">{{ t('safety.tabs.' ~ k) }}</button>{% endfor %}
+  </div>
+  {% for k in ['urban','river','malnad'] %}
+  <div role="tabpanel" id="panel-{{ k }}" aria-labelledby="tab-{{ k }}" tabindex="0"{% if k != active %} hidden{% endif %}>
+    <div class="grid grid-3">
+      {% for ph in ['before','during','after'] %}
+      <div class="card phase"><h3 data-i18n="safety.phases.{{ ph }}">{{ t('safety.phases.' ~ ph) }}</h3>
+        <ul class="list-plain checklist">{% for item in t('safety.' ~ k ~ '.' ~ ph) %}<li data-i18n="safety.{{ k }}.{{ ph }}.{{ loop.index0 }}">{{ item }}</li>{% endfor %}</ul></div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+{% macro helplines(t) -%}
+<div class="grid grid-4">
+  {% for h in KI.HELPLINES %}
+  <a class="call-btn" href="tel:{{ h.number | replace('-', '') }}" aria-label="{{ t('helplines.call', n=h.number) }}: {{ t('helplines.' ~ h.id) }}">
+    <span><span class="small muted" data-i18n="helplines.{{ h.id }}">{{ t('helplines.' ~ h.id) }}</span><br><strong>{{ h.number }}</strong></span>
+    <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+  </a>
+  {% endfor %}
+</div>
+{%- endmacro %}
+{% set SAFETY_TAB = {'urban_flooding':'urban','malnad':'malnad','coastal':'malnad','north_river_basin':'river','south_interior':'river'} %}

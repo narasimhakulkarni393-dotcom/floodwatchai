@@ -29,10 +29,16 @@ class SMTPProvider:
         if not settings.smtp_user or not settings.smtp_password:
             return "smtp-dev-noop"
 
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as server:
-            server.starttls()
-            server.login(settings.smtp_user, settings.smtp_password)
-            server.sendmail(settings.email_from, [to_email], msg.as_string())
+        if settings.smtp_port == 465:  # implicit TLS (STARTTLS on 587 is dropped on some hosts)
+            ctx = smtplib.SMTP_SSL(settings.smtp_host, 465, timeout=15)
+        else:
+            ctx = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15)
+        with ctx as server:
+            if settings.smtp_port != 465:
+                server.starttls()
+            # app passwords are shown as "abcd efgh ..."; CLI-entered values may carry CR/LF
+            server.login(settings.smtp_user.strip(), settings.smtp_password.replace(" ", "").strip())
+            server.sendmail(settings.email_from.strip(), [to_email], msg.as_string())
         return "smtp-sent"
 
 

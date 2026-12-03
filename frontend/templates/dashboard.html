@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_parts.html" import badge with context %}
+{% block main %}
+<div class="container" style="padding-top:var(--s4)">
+  <div class="info-box" id="nudge" hidden style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--s3)">
+    <span data-i18n="onboard.nudge">{{ t('onboard.nudge') }}</span><button class="btn btn-sm" type="button" data-open-onboard data-i18n="onboard.nudge_cta">{{ t('onboard.nudge_cta') }}</button>
+  </div>
+  <section class="card" aria-labelledby="dash-h">
+    <div class="dash-head">
+      <div>
+        <p class="kicker" style="margin:0" data-i18n="dash.title">{{ t('dash.title') }}</p>
+        <h1 id="dash-h" style="margin:4px 0"><span id="d-name"><span class="skeleton" style="display:inline-block;width:8ch"></span></span></h1>
+        <span class="health" id="health"><span class="dot"></span><span data-health-text>{{ t('loading') }}</span></span>
+        <span class="muted small" id="d-updated"></span>
+      </div>
+      <div style="display:flex;gap:var(--s3);align-items:center">
+        <svg class="gauge" viewBox="0 0 120 70" aria-hidden="true"><path class="track" d="M10 60a50 50 0 0 1 100 0" fill="none" stroke-width="10" stroke-linecap="round"/><path class="val" id="gauge-val" d="M10 60a50 50 0 0 1 100 0" fill="none" stroke="var(--risk-none)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+        <div>
+          <div id="d-badge">{{ badge(None, t, lg=True) }}</div>
+          <div class="kv" style="margin-top:8px"><span class="sr-only" data-i18n="dash.prob">{{ t('dash.prob') }}</span><span id="d-prob">–</span></div>
+          <span class="trend" id="d-trend"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid grid-3" style="margin-top:var(--s3)" id="sensors" aria-label="{{ t('dash.why') }}">
+    {% for k, icon in [('rain24','i-rain'),('rain72','i-drops'),('soil','i-sprout'),('temp','i-thermo'),('humidity','i-drops'),('discharge','i-waves')] %}
+    <div class="card"><div class="stat"><span class="stat-label"><svg class="icon icon-sm" aria-hidden="true"><use href="#{{ icon }}"/></svg> <span data-i18n="dash.{{ k }}">{{ t('dash.' ~ k) }}</span></span><span class="stat-value" data-sensor="{{ k }}"><span class="skeleton" style="display:inline-block;width:4ch"></span></span></div></div>
+    {% endfor %}
+  </section>
+
+  <div class="grid grid-main" style="margin-top:var(--s3)">
+    <section class="card" aria-labelledby="c48-h"><h2 id="c48-h" style="font-size:var(--fs-20)" data-i18n="dash.chart48">{{ t('dash.chart48') }}</h2><div id="chart48"><div class="skeleton" style="height:180px"></div></div></section>
+    <section class="card" aria-labelledby="why-h"><h2 id="why-h" style="font-size:var(--fs-20)" data-i18n="dash.why">{{ t('dash.why') }}</h2><p class="small muted" data-i18n="dash.why_sub">{{ t('dash.why_sub') }}</p><ul class="list-plain checklist" id="why"></ul></section>
+  </div>
+  <div class="grid grid-2" style="margin-top:var(--s3)">
+    <section class="card" aria-labelledby="c7-h"><h2 id="c7-h" style="font-size:var(--fs-20)" data-i18n="dash.chart7">{{ t('dash.chart7') }}</h2><div id="chart7"><div class="skeleton" style="height:180px"></div></div></section>
+    <section class="card" aria-labelledby="cmp-h"><h2 id="cmp-h" style="font-size:var(--fs-20)" data-i18n="dash.compare">{{ t('dash.compare') }}</h2><div id="compare"><div class="skeleton" style="height:180px"></div></div></section>
+  </div>
+  <div class="grid grid-main" style="margin-top:var(--s3)">
+    <section class="card map-wrap" aria-labelledby="mm-h" style="position:relative"><h2 id="mm-h" style="font-size:var(--fs-20)" data-i18n="dash.map_mine">{{ t('dash.map_mine') }}</h2><svg class="map-svg" id="ka-map" viewBox="0 0 600 700" role="group" aria-label="{{ t('dash.map_mine') }}"></svg><div class="map-tip" id="map-tip" role="tooltip"></div></section>
+    <div style="display:grid;gap:var(--s3);align-content:start">
+      <section class="card" aria-labelledby="qp-h">
+        <h2 id="qp-h" style="font-size:var(--fs-20)" data-i18n="dash.prefs">{{ t('dash.prefs') }}</h2>
+        <form id="quick-prefs">
+          <fieldset class="field" style="border:0;padding:0;margin:0 0 var(--s2)"><legend class="sr-only" data-i18n="settings.level">{{ t('settings.level') }}</legend><div class="radio-row">
+            <label class="radio"><input type="radio" name="min_level" value="Medium"> <span data-i18n="onboard.level_medium">{{ t('onboard.level_medium') }}</span></label>
+            <label class="radio"><input type="radio" name="min_level" value="High"> <span data-i18n="onboard.level_high">{{ t('onboard.level_high') }}</span></label></div></fieldset>
+          <div class="cta-row"><button class="btn btn-sm" type="submit" data-i18n="dash.save">{{ t('dash.save') }}</button><button class="btn btn-sm btn-ghost" type="button" id="test-btn" data-i18n="dash.test">{{ t('dash.test') }}</button></div>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="ah-h"><h2 id="ah-h" style="font-size:var(--fs-20)" data-i18n="dash.history">{{ t('dash.history') }}</h2><div id="alert-list"><div class="skeleton" style="height:80px"></div></div><a class="small" href="/alerts" data-i18n="nav.alerts">{{ t('nav.alerts') }}</a></section>
+    </div>
+  </div>
+</div>
+
+<dialog id="onboard" aria-labelledby="ob-h">
+  <h2 id="ob-h" style="font-size:var(--fs-24)" data-i18n="onboard.title">{{ t('onboard.title') }}</h2>
+  <div class="progress-steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  <p class="small muted" id="ob-step" aria-live="polite">{{ t('onboard.step', n=1) }}</p>
+  <div data-step="1">
+    <h3 data-i18n="onboard.s1_title">{{ t('onboard.s1_title') }}</h3><p class="help" data-i18n="onboard.s1_help">{{ t('onboard.s1_help') }}</p>
+    <div class="combo field"><label for="ob-search" class="sr-only" data-i18n="onboard.search">{{ t('onboard.search') }}</label>
+      <input id="ob-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ob-list" autocomplete="off" placeholder="{{ t('onboard.search') }}">
+      <ul class="combo-list" id="ob-list" role="listbox" hidden></ul></div>
+  </div>
+  <div data-step="2" hidden>
+    <h3 data-i18n="onboard.s2_title">{{ t('onboard.s2_title') }}</h3><p class="help" data-i18n="onboard.s2_help">{{ t('onboard.s2_help') }}</p>
+    <div class="radio-row field">
+      <label class="radio"><input type="radio" name="ob_level" value="Medium" checked> <span data-i18n="onboard.level_medium">{{ t('onboard.level_medium') }}</span></label>
+      <label class="radio"><input type="radio" name="ob_level" value="High"> <span data-i18n="onboard.level_high">{{ t('onboard.level_high') }}</span></label></div>
+    <div class="field"><label for="ob-lang" data-i18n="onboard.language">{{ t('onboard.language') }}</label><select id="ob-lang"><option value="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select></div>
+  </div>
+  <div data-step="3" hidden>
+    <h3 data-i18n="onboard.s3_title">{{ t('onboard.s3_title') }}</h3><p class="help" data-i18n="onboard.s3_help">{{ t('onboard.s3_help') }}</p>
+    <button class="btn btn-ghost" type="button" id="ob-test"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span data-i18n="onboard.send_test">{{ t('onboard.send_test') }}</span></button>
+    <p class="small" id="ob-test-msg" role="status"></p>
+  </div>
+  <div class="cta-row" style="justify-content:space-between;margin-top:var(--s3)">
+    <button class="btn btn-ghost btn-sm" type="button" id="ob-skip" data-i18n="onboard.skip">{{ t('onboard.skip') }}</button>
+    <span class="cta-row"><button class="btn btn-ghost btn-sm" type="button" id="ob-back" hidden data-i18n="onboard.back">{{ t('onboard.back') }}</button><button class="btn btn-sm" type="button" id="ob-next" disabled data-i18n="onboard.next">{{ t('onboard.next') }}</button></span>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="/js/dashboard.js"></script>{% endblock %}

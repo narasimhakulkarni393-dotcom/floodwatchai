@@ -1,15 +1,23 @@
 {
-  "version": 2,
-  "builds": [
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{frontend,model,data,geo,backend,scheduler}/**",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
     {
-      "src": "backend/main.py",
-      "use": "@vercel/python"
+      "source": "/(.*)",
+      "destination": "/api/index"
     }
   ],
-  "routes": [
+  "crons": [
     {
-      "src": "/(.*)",
-      "dest": "backend/main.py"
+      "path": "/api/v1/cron/collect",
+      "schedule": "30 0 * * *"
     }
+  ],
+  "regions": [
+    "cle1"
   ]
 }

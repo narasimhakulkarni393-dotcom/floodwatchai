@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
@@ -11,6 +11,7 @@ import httpx
 from backend.config import get_settings
 
 OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+IST = timezone(timedelta(hours=5, minutes=30))  # matches the "timezone" param below
 
 # Cache: district_slug -> (timestamp, raw_feature_dict, hourly_forecast_list)
 _WEATHER_CACHE: dict[str, tuple[float, dict[str, Any], list[float]]] = {}
@@ -51,15 +52,19 @@ async def fetch_district_weather(
     hum = [float(x if x is not None else 70.0) for x in hourly.get("relative_humidity_2m", [])]
     soil = [float(x if x is not None else 0.25) for x in hourly.get("soil_moisture_0_to_7cm", [])]
 
-    # past_days=7 -> ~168 past hours; index 167 is roughly "now"
-    now_idx = min(167, max(0, len(precip) - 49))
+    # Locate the current IST hour in the series (hourly[0] is 00:00 seven days ago, so
+    # a fixed index like 167 would be yesterday 23:00 and drop today's rain).
+    now_ist = datetime.now(IST)
+    times = hourly.get("time", [])
+    current_hour = now_ist.strftime("%Y-%m-%dT%H:00")
+    now_idx = times.index(current_hour) if current_hour in times else min(167, max(0, len(precip) - 49))
     past_precip = precip[: now_idx + 1]
     forecast_precip = precip[now_idx + 1 : now_idx + 49]
 
     raw_features = {
         "zone": zone,
         "elevation_m": elevation_m,
-        "month": datetime.now(timezone.utc).month,
+        "month": now_ist.month,
         "rainfall_now_mm": past_precip[-1] if past_precip else 0.0,
         "rainfall_24h_mm": sum(past_precip[-24:]) if past_precip else 0.0,
         "rainfall_48h_mm": sum(past_precip[-48:]) if past_precip else 0.0,

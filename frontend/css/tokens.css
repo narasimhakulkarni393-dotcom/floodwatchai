@@ -1,0 +1,61 @@
+/* FloodWatch Karnataka design tokens. Solid colours only: no gradients anywhere. */
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/source-serif-4-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Noto Sans Kannada"; src: url("/fonts/noto-sans-kannada-kannada-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC; }
+
+:root {
+  color-scheme: light;
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface-2: #EFECE4;
+  --border: #E6E1D6;
+  --text: #1F2328;
+  --muted: #5B6168;
+  --primary: #1F4D3A;
+  --primary-hover: #173B2C;
+  --on-primary: #FFFFFF;
+  --link: #1F4D3A;
+  --accent: #2A7F7A;
+  --focus: #2A7F7A;
+
+  /* Risk: map fills use the base colour; badges use tint + text pairs (AA on both themes) */
+  --risk-low: #2E7D32;     --risk-low-bg: #E6F2E7;     --risk-low-text: #1E5E22;
+  --risk-medium: #C77700;  --risk-medium-bg: #FBEFD9;  --risk-medium-text: #7A4A00;
+  --risk-high: #B3261E;    --risk-high-bg: #F8E3E1;    --risk-high-text: #8E1D17;
+  --risk-none: #8A8F98;    --risk-none-bg: #ECEDEF;    --risk-none-text: #4A4F57;
+
+  --water: #2A7F7A; --water-2: #1F6662; --water-3: #174E4B;
+  --sky: #E9E5DA; --cloud: #FFFFFF; --rain: #5B8F8B;
+  --shadow: 0 6px 18px rgba(31, 35, 40, 0.10);
+
+  --font-head: "Source Serif 4", Georgia, "Noto Sans Kannada", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans Kannada", sans-serif;
+  --fs-12: 0.75rem; --fs-14: 0.875rem; --fs-16: 1rem; --fs-20: 1.25rem; --fs-24: 1.5rem; --fs-32: 2rem; --fs-48: 3rem;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 40px; --s6: 48px; --s8: 64px; --s10: 80px;
+  --radius: 12px; --radius-sm: 8px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --header-h: 64px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121614;
+  --surface: #1A201D;
+  --surface-2: #222A26;
+  --border: #2E3833;
+  --text: #E8E6E1;
+  --muted: #A6ACA8;
+  --primary: #2F7A5A;
+  --primary-hover: #37906A;
+  --on-primary: #FFFFFF;
+  --link: #7CC4A2;
+  --accent: #4FB3AC;
+  --focus: #6FD0C8;
+  --risk-low: #5DB562;     --risk-low-bg: #1D3321;     --risk-low-text: #9AD99D;
+  --risk-medium: #E59A2F;  --risk-medium-bg: #3A2A12;  --risk-medium-text: #F2BD6B;
+  --risk-high: #EF6B61;    --risk-high-bg: #3D1C1A;    --risk-high-text: #F6A8A1;
+  --risk-none: #8A8F98;    --risk-none-bg: #2A2E33;    --risk-none-text: #C3C7CD;
+  --water: #2A6F6B; --water-2: #215955; --water-3: #194441;
+  --sky: #1A201D; --cloud: #2C3531; --rain: #6FA9A4;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}

@@ -7,15 +7,16 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from backend.config import get_settings
 from backend.database import Base, SessionLocal, engine
-from backend.routers import alerts, auth_routes, districts, health, predict, risk, seo, users
+from backend.routers import alerts, auth_routes, cron, districts, health, pages, predict, risk, seo, users
 from backend.seed import seed_districts
 
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
@@ -62,59 +63,26 @@ def create_app() -> FastAPI:
     app.include_router(users.router, prefix=api_prefix)
     app.include_router(alerts.router, prefix=api_prefix)
     app.include_router(predict.router, prefix=api_prefix)
+    app.include_router(cron.router, prefix=api_prefix)
     app.include_router(seo.router)
 
-    # Static frontend assets
+    # Static frontend assets + server-rendered pages
     if FRONTEND_DIR.exists():
-        app.mount("/css", StaticFiles(directory=FRONTEND_DIR / "css"), name="css")
-        app.mount("/js", StaticFiles(directory=FRONTEND_DIR / "js"), name="js")
-        app.mount("/i18n", StaticFiles(directory=FRONTEND_DIR / "i18n"), name="i18n")
+        for name in ("css", "js", "i18n", "fonts", "static"):
+            app.mount(f"/{name}", StaticFiles(directory=FRONTEND_DIR / name), name=name)
+        app.include_router(pages.router)
 
-        @app.get("/", include_in_schema=False)
-        def serve_index():
-            return FileResponse(FRONTEND_DIR / "index.html")
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error_handler(request: Request, exc: StarletteHTTPException):
+        if exc.status_code == 404 and not request.url.path.startswith("/api/"):
+            return pages.not_found_page(request)
+        return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=getattr(exc, "headers", None))
 
-        @app.get("/login", include_in_schema=False)
-        def serve_login():
-            return FileResponse(FRONTEND_DIR / "login.html")
-
-        @app.get("/dashboard", include_in_schema=False)
-        def serve_dashboard():
-            return FileResponse(FRONTEND_DIR / "dashboard.html")
-
-        @app.get("/settings", include_in_schema=False)
-        def serve_settings():
-            return FileResponse(FRONTEND_DIR / "settings.html")
-
-        @app.get("/district/{slug}", include_in_schema=False)
-        def serve_district(slug: str):
-            return FileResponse(FRONTEND_DIR / "district.html")
-
-        @app.get("/about", include_in_schema=False)
-        def serve_about():
-            return FileResponse(FRONTEND_DIR / "about.html")
-
-        @app.get("/privacy", include_in_schema=False)
-        def serve_privacy():
-            return FileResponse(FRONTEND_DIR / "privacy.html")
-
-    @app.exception_handler(404)
-    async def not_found_handler(request: Request, exc):
-        if request.url.path.startswith("/api/"):
-            return JSONResponse(status_code=404, content={"detail": "Not found"})
-        page = FRONTEND_DIR / "404.html"
-        if page.exists():
-            return FileResponse(page, status_code=404)
-        return JSONResponse(status_code=404, content={"detail": "Page not found"})
-
-    @app.exception_handler(500)
-    async def server_error_handler(request: Request, exc):
+    @app.exception_handler(Exception)
+    async def server_error_handler(request: Request, exc: Exception):
         if request.url.path.startswith("/api/"):
             return JSONResponse(status_code=500, content={"detail": "Internal server error"})
-        page = FRONTEND_DIR / "500.html"
-        if page.exists():
-            return FileResponse(page, status_code=500)
-        return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+        return pages.error_page(request)
 
     return app
 

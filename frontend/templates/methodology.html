@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="container prose page-hero">
+  <h1 data-i18n="method.title">{{ t('method.title') }}</h1>
+  <p class="lead muted" data-i18n="method.intro">{{ t('method.intro') }}</p>
+  <h2 data-i18n="method.data_h">{{ t('method.data_h') }}</h2><p data-i18n="method.data">{{ t('method.data') }}</p>
+  <h2 data-i18n="method.label_h">{{ t('method.label_h') }}</h2><p class="info-box" data-i18n="method.label">{{ t('method.label') }}</p>
+  <h2 data-i18n="method.features_h">{{ t('method.features_h') }}</h2><p data-i18n="home.model_uses">{{ t('home.model_uses') }}</p>
+  <h2 data-i18n="method.validation_h">{{ t('method.validation_h') }}</h2><p data-i18n="method.validation">{{ t('method.validation') }}</p>
+  <div id="model-info"><div class="skeleton" style="height:120px"></div></div>
+  <h2 data-i18n="method.limits_h">{{ t('method.limits_h') }}</h2>
+  <ul class="checklist list-plain">{% for l in t('method.limits') %}<li data-i18n="method.limits.{{ loop.index0 }}">{{ l }}</li>{% endfor %}</ul>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/js/methodology.js"></script>{% endblock %}

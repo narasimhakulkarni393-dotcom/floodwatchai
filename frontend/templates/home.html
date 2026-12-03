@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% from "_parts.html" import badge, safety, helplines with context %}
+{% block jsonld %},{"@type":"FAQPage","mainEntity":[{% for f in t('faq') %}{"@type":"Question","name":{{ f.q | tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a | tojson }}}}{{ "," if not loop.last }}{% endfor %}]}{% endblock %}
+{% block main %}
+<section class="hero" aria-labelledby="hero-h">
+  <div class="scene" id="scene" role="img" aria-label="{{ t('home.scene_label') }}" data-i18n-aria="home.scene_label">
+    <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g class="clouds">
+        <path class="cloud c1" d="M120 110a40 40 0 0 1 76-18 34 34 0 0 1 58 22 28 28 0 0 1-6 56H128a30 30 0 0 1-8-60z"/>
+        <path class="cloud c2" d="M520 70a46 46 0 0 1 88-20 38 38 0 0 1 64 26 30 30 0 0 1-8 62H530a34 34 0 0 1-10-68z"/>
+        <path class="cloud c3" d="M880 130a36 36 0 0 1 68-16 30 30 0 0 1 52 20 26 26 0 0 1-6 50H888a28 28 0 0 1-8-54z"/>
+      </g>
+      <g class="rain" id="rain">
+        {% for i in range(28) %}<line class="drop" x1="{{ 20 + (i * 43) % 1180 }}" y1="{{ 140 + (i * 37) % 80 }}" x2="{{ 16 + (i * 43) % 1180 }}" y2="{{ 156 + (i * 37) % 80 }}" style="animation-delay:-{{ (i * 0.17) % 1.4 }}s"/>{% endfor %}
+      </g>
+      <g class="water" id="water">
+        <path class="wave w1" d="M0 420q75-22 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0V600H0z"/>
+        <path class="wave w2" d="M0 440q75-18 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0V600H0z"/>
+        <path class="wave w3" d="M0 462q75-14 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0 150 0V600H0z"/>
+      </g>
+    </svg>
+  </div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="kicker" data-i18n="home.hero_kicker">{{ t('home.hero_kicker') }}</span>
+      <h1 id="hero-h" data-i18n="home.hero_title">{{ t('home.hero_title') }}</h1>
+      <p class="lead" data-i18n="home.hero_promise">{{ t('home.hero_promise') }}</p>
+      <div class="cta-row">
+        <a class="btn" href="/login" data-auth-href="/dashboard"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span data-i18n="home.cta_alerts">{{ t('home.cta_alerts') }}</span></a>
+        <a class="btn btn-ghost" href="#map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span data-i18n="home.cta_map">{{ t('home.cta_map') }}</span></a>
+      </div>
+    </div>
+    <dl class="stats-strip">
+      <div class="stat"><dt class="stat-label" data-i18n="home.stat_districts">{{ t('home.stat_districts') }}</dt><dd class="stat-value" style="margin:0" id="st-districts">{{ names | length }}</dd></div>
+      <div class="stat"><dt class="stat-label" data-i18n="home.stat_elevated">{{ t('home.stat_elevated') }}</dt><dd class="stat-value" style="margin:0" id="st-elevated"><span class="skeleton" style="display:inline-block;width:2ch"></span></dd></div>
+      <div class="stat"><dt class="stat-label" data-i18n="home.stat_updated">{{ t('home.stat_updated') }}</dt><dd class="stat-value" style="margin:0;font-size:var(--fs-20)" id="st-updated"><span class="skeleton" style="display:inline-block;width:6ch"></span></dd></div>
+      <div class="stat"><dt class="stat-label" data-i18n="home.stat_alerts">{{ t('home.stat_alerts') }}</dt><dd class="stat-value" style="margin:0" id="st-alerts"><span class="skeleton" style="display:inline-block;width:2ch"></span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" id="map" aria-labelledby="map-h">
+  <div class="container">
+    <div class="section-head reveal"><h2 id="map-h" data-i18n="home.map_title">{{ t('home.map_title') }}</h2><p data-i18n="home.map_sub">{{ t('home.map_sub') }}</p>
+      <span class="health" id="health"><span class="dot"></span><span data-health-text>{{ t('loading') }}</span></span></div>
+    <div class="grid grid-main">
+      <div class="map-wrap reveal">
+        <svg class="map-svg" id="ka-map" viewBox="0 0 600 700" role="group" aria-label="{{ t('home.map_title') }}"><text x="300" y="350" text-anchor="middle" class="muted">{{ t('loading') }}</text></svg>
+        <div class="map-tip" id="map-tip" role="tooltip"></div>
+        <div class="legend" aria-label="{{ t('home.legend') }}">
+          {% for l in ['Low','Medium','High','none'] %}{{ badge(l if l != 'none' else None, t) }}{% endfor %}
+        </div>
+        <details class="data-table"><summary data-i18n="home.map_table">{{ t('home.map_table') }}</summary><div id="map-table"></div></details>
+      </div>
+      <aside class="card reveal" style="--i:1" aria-labelledby="now-h">
+        <h3 id="now-h" data-i18n="home.now_title">{{ t('home.now_title') }}</h3>
+        <p class="small muted" data-i18n="home.now_sub">{{ t('home.now_sub') }}</p>
+        <div id="top5">{% for i in range(5) %}<div class="skeleton" style="height:36px;margin:12px 0"></div>{% endfor %}</div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="how-h">
+  <div class="container">
+    <div class="section-head reveal"><h2 id="how-h" data-i18n="home.how_title">{{ t('home.how_title') }}</h2></div>
+    <div class="steps" id="steps">
+      <div class="steps-line" aria-hidden="true"><i></i></div>
+      {% for s in t('home.how') %}
+      <div class="step reveal" style="--i:{{ loop.index0 }}">
+        <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#{{ ['i-rain','i-cpu','i-map','i-mail'][loop.index0] }}"/></svg></span>
+        <h3 data-i18n="home.how.{{ loop.index0 }}.t">{{ s.t }}</h3><p class="muted" data-i18n="home.how.{{ loop.index0 }}.d">{{ s.d }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="zones-h">
+  <div class="container">
+    <div class="section-head reveal"><h2 id="zones-h" data-i18n="home.zones_title">{{ t('home.zones_title') }}</h2><p data-i18n="home.zones_sub">{{ t('home.zones_sub') }}</p></div>
+    <div class="grid grid-3">
+      {% for z, ds in by_zone.items() %}
+      <article class="card card-lift zone-card reveal" style="--i:{{ loop.index0 }}">
+        <h3><span class="zone-dot" aria-hidden="true"></span><span data-i18n="zones.{{ z }}">{{ t('zones.' ~ z) }}</span></h3>
+        <dl class="facts">
+          <dt data-i18n="home.zone_cause">{{ t('home.zone_cause') }}</dt><dd data-i18n="home.zone_info.{{ z }}.cause">{{ t('home.zone_info.' ~ z ~ '.cause') }}</dd>
+          <dt data-i18n="home.zone_season">{{ t('home.zone_season') }}</dt><dd data-i18n="home.zone_info.{{ z }}.season">{{ t('home.zone_info.' ~ z ~ '.season') }}</dd>
+          <dt data-i18n="home.zone_districts">{{ t('home.zone_districts') }}</dt>
+          <dd class="tags">{% for d in ds %}<a class="tag" href="/district/{{ d.slug }}{{ '?lang=kn' if lang == 'kn' }}" data-name-en="{{ d.name_en }}" data-name-kn="{{ d.name_kn }}">{{ d.name_kn if lang == 'kn' else d.name_en }}</a>{% endfor %}</dd>
+        </dl>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="hist-h">
+  <div class="container grid grid-2" style="gap:var(--s6)">
+    <div>
+      <div class="section-head reveal"><h2 id="hist-h" data-i18n="home.history_title">{{ t('home.history_title') }}</h2><p data-i18n="home.history_sub">{{ t('home.history_sub') }}</p></div>
+      <ol class="timeline">
+        {% for h in KI.HISTORY %}
+        <li class="reveal" style="--i:{{ loop.index0 }}"><span class="year">{{ h.year }}</span>
+          <h3 style="margin:4px 0 8px" data-i18n="history.{{ h.id }}.t">{{ t('history.' ~ h.id ~ '.t') }}</h3>
+          <p class="muted" data-i18n="history.{{ h.id }}.d">{{ t('history.' ~ h.id ~ '.d') }}</p>
+          {% if h.approx %}<span class="flag"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="home.history_flag">{{ t('home.history_flag') }}</span></span>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div>
+      <div class="section-head reveal"><h2 data-i18n="home.rivers_title">{{ t('home.rivers_title') }}</h2><p data-i18n="home.rivers_sub">{{ t('home.rivers_sub') }}</p></div>
+      <h3 data-i18n="home.rivers_h">{{ t('home.rivers_h') }}</h3>
+      <ul class="list-plain">
+        {% for r in KI.RIVERS %}<li class="reveal" style="padding:10px 0;border-bottom:1px solid var(--border)"><svg class="icon icon-sm" aria-hidden="true" style="color:var(--accent)"><use href="#i-waves"/></svg> <strong>{{ r.kn if lang == 'kn' else r.en }}</strong>
+          <div class="tags" style="margin-top:6px">{% for s in r.districts %}{% if s in names %}<a class="tag" href="/district/{{ s }}">{{ names[s].name_kn if lang == 'kn' else names[s].name_en }}</a>{% endif %}{% endfor %}</div></li>{% endfor %}
+      </ul>
+      <h3 style="margin-top:var(--s4)" data-i18n="home.reservoirs_h">{{ t('home.reservoirs_h') }}</h3>
+      <ul class="list-plain">
+        {% for r in KI.RESERVOIRS %}<li style="padding:8px 0;border-bottom:1px solid var(--border)">{{ r.kn if lang == 'kn' else r.en }} <span class="muted small">· {% if r.district in names %}<a href="/district/{{ r.district }}">{{ names[r.district].name_kn if lang == 'kn' else names[r.district].name_en }}</a>{% endif %}</span></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="safety-h">
+  <div class="container">
+    <div class="section-head reveal"><h2 id="safety-h" data-i18n="home.safety_title">{{ t('home.safety_title') }}</h2><p data-i18n="home.safety_sub">{{ t('home.safety_sub') }}</p></div>
+    {{ safety(t) }}
+  </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="contacts-h">
+  <div class="container">
+    <div class="section-head reveal"><h2 id="contacts-h" data-i18n="home.contacts_title">{{ t('home.contacts_title') }}</h2><p data-i18n="home.contacts_sub">{{ t('home.contacts_sub') }}</p></div>
+    {{ helplines(t) }}
+    <h3 style="margin-top:var(--s4)" data-i18n="home.contacts_links">{{ t('home.contacts_links') }}</h3>
+    <div class="grid grid-4">{% for a in KI.AUTHORITIES %}<a class="card card-lift" href="{{ a.url }}" rel="noopener" target="_blank" style="text-decoration:none;color:var(--text)"><strong>{{ a.name }}</strong> <svg class="icon icon-sm" aria-hidden="true"><use href="#i-ext"/></svg><br><span class="small muted" data-i18n="authorities.{{ a.id }}">{{ t('authorities.' ~ a.id) }}</span></a>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="model-h">
+  <div class="container grid grid-2" style="gap:var(--s6)">
+    <div class="reveal">
+      <h2 id="model-h" data-i18n="home.model_title">{{ t('home.model_title') }}</h2>
+      <p class="muted" data-i18n="home.model_sub">{{ t('home.model_sub') }}</p>
+      <p data-i18n="home.model_uses">{{ t('home.model_uses') }}</p>
+      <h3 data-i18n="home.model_metrics">{{ t('home.model_metrics') }}</h3>
+      <div class="metrics" id="metrics"><div class="skeleton" style="height:60px"></div></div>
+      <p class="info-box small" data-i18n="home.model_limits">{{ t('home.model_limits') }}</p>
+      <a href="/methodology" data-i18n="home.model_link">{{ t('home.model_link') }}</a>
+    </div>
+    <div class="reveal" style="--i:1">
+      <h2 data-i18n="home.faq_title">{{ t('home.faq_title') }}</h2>
+      <div class="accordion">
+        {% for f in t('faq') %}<details><summary><span data-i18n="faq.{{ loop.index0 }}.q">{{ f.q }}</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p class="answer" data-i18n="faq.{{ loop.index0 }}.a">{{ f.a }}</p></details>{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/js/home.js"></script>{% endblock %}

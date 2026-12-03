@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="container" style="padding-top:var(--s4)">
+  <h1 data-i18n="alerts.title">{{ t('alerts.title') }}</h1>
+  <p class="muted" data-i18n="alerts.sub">{{ t('alerts.sub') }}</p>
+  <div class="card" id="alerts-body" aria-busy="true"><div class="skeleton" style="height:160px"></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/js/alerts.js"></script>{% endblock %}

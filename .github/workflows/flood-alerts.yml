@@ -1,0 +1,16 @@
+name: Flood alert cycle
+
+on:
+  schedule:
+    - cron: "*/15 * * * *" # GitHub may delay scheduled runs by a few minutes
+  workflow_dispatch:
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run collect -> predict -> email cycle
+        run: |
+          curl -fsS --max-time 120 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ vars.APP_URL || 'https://flood-karnataka.vercel.app' }}/api/v1/cron/collect"

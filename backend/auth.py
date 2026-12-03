@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,8 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from firebase_admin import auth as firebase_auth
 from firebase_admin import credentials
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token as google_id_token
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from sqlalchemy.orm import Session
 
@@ -18,6 +21,7 @@ from backend.database import get_db
 from backend.models import User
 
 bearer_scheme = HTTPBearer(auto_error=False)
+logger = logging.getLogger("floodwatch.auth")
 
 
 def init_firebase() -> None:
@@ -35,10 +39,24 @@ def init_firebase() -> None:
 
 def verify_firebase_token(id_token: str) -> dict[str, Any]:
     """Verify a Firebase ID token and return decoded claims."""
-    init_firebase()
+    settings = get_settings()
     try:
-        return firebase_auth.verify_id_token(id_token)
+        if settings.firebase_credentials_path and Path(settings.firebase_credentials_path).exists():
+            init_firebase()
+            return firebase_auth.verify_id_token(id_token, clock_skew_seconds=10)
+        # No service account (e.g. Vercel): verify against Google's public certs directly,
+        # since firebase-admin would otherwise demand Application Default Credentials.
+        pid = settings.firebase_project_id
+        if not pid:
+            raise ValueError("FIREBASE_PROJECT_ID is not configured")
+        claims = google_id_token.verify_firebase_token(
+            id_token, google_requests.Request(), audience=pid, clock_skew_in_seconds=10
+        )
+        if claims.get("iss") != f"https://securetoken.google.com/{pid}" or not claims.get("sub"):
+            raise ValueError("Token issuer/subject mismatch")
+        return claims
     except Exception as exc:
+        logger.warning("Firebase token verification failed: %s: %s", type(exc).__name__, exc)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired authentication token",

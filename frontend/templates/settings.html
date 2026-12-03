@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="container prose" style="padding-top:var(--s4)">
+  <h1 data-i18n="settings.title">{{ t('settings.title') }}</h1>
+  <div id="settings-body" aria-busy="true"><div class="skeleton" style="height:240px"></div></div>
+  <template id="settings-tpl">
+    <section class="card field">
+      <h2 style="font-size:var(--fs-20)" data-i18n="settings.primary">{{ t('settings.primary') }}</h2>
+      <div class="combo"><label for="primary-search" class="sr-only" data-i18n="settings.primary">{{ t('settings.primary') }}</label>
+        <input id="primary-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="primary-list" autocomplete="off" placeholder="{{ t('onboard.search') }}">
+        <ul class="combo-list" id="primary-list" role="listbox" hidden></ul></div>
+    </section>
+    <section class="card field">
+      <h2 style="font-size:var(--fs-20)" data-i18n="settings.extra">{{ t('settings.extra') }}</h2>
+      <p class="help" data-i18n="settings.extra_help">{{ t('settings.extra_help') }}</p>
+      <ul class="list-plain" id="extra-list"></ul>
+      <div class="combo" id="extra-add"><label for="extra-search" class="sr-only" data-i18n="settings.add">{{ t('settings.add') }}</label>
+        <input id="extra-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="extra-combo" autocomplete="off" placeholder="{{ t('settings.add') }}">
+        <ul class="combo-list" id="extra-combo" role="listbox" hidden></ul></div>
+    </section>
+    <form class="card field" id="prefs-form">
+      <fieldset style="border:0;padding:0;margin:0 0 var(--s3)"><legend><h2 style="font-size:var(--fs-20)" data-i18n="settings.level">{{ t('settings.level') }}</h2></legend><div class="radio-row">
+        <label class="radio"><input type="radio" name="min_level" value="Medium"> <span data-i18n="onboard.level_medium">{{ t('onboard.level_medium') }}</span></label>
+        <label class="radio"><input type="radio" name="min_level" value="High"> <span data-i18n="onboard.level_high">{{ t('onboard.level_high') }}</span></label></div></fieldset>
+      <div class="field"><label for="pref-lang" data-i18n="settings.language">{{ t('settings.language') }}</label><select id="pref-lang"><option value="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select></div>
+      <div class="field"><label class="radio"><input type="checkbox" id="pref-email"> <span data-i18n="settings.emails_on">{{ t('settings.emails_on') }}</span></label></div>
+      <button class="btn" type="submit" data-i18n="dash.save">{{ t('dash.save') }}</button>
+    </form>
+    <section class="card field">
+      <h2 style="font-size:var(--fs-20)" data-i18n="settings.account">{{ t('settings.account') }}</h2>
+      <p id="signed-in-as" class="muted"></p>
+      <div class="cta-row">
+        <button class="btn btn-ghost" type="button" id="signout-btn"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span data-i18n="nav.signout">{{ t('nav.signout') }}</span></button>
+        <button class="btn btn-danger" type="button" id="delete-btn"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="settings.delete">{{ t('settings.delete') }}</span></button>
+      </div>
+    </section>
+  </template>
+</div>
+<dialog id="delete-dialog" aria-labelledby="del-h">
+  <h2 id="del-h" style="font-size:var(--fs-24)" data-i18n="settings.delete_confirm_title">{{ t('settings.delete_confirm_title') }}</h2>
+  <p data-i18n="settings.delete_confirm">{{ t('settings.delete_confirm') }}</p>
+  <form method="dialog" class="cta-row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" data-i18n="settings.cancel">{{ t('settings.cancel') }}</button><button class="btn btn-danger" value="yes" data-i18n="settings.delete_yes">{{ t('settings.delete_yes') }}</button></form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="/js/settings.js"></script>{% endblock %}

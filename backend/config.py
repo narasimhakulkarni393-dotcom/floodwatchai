@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     app_name: str = "FloodWatch Karnataka"
     environment: str = "development"
     site_url: str = "http://localhost:8000"
+    google_site_verification: str = ""
     secret_key: str = "dev-secret-key-change-in-production"
     allowed_origins: str = "http://localhost:8000,http://127.0.0.1:8000"
 

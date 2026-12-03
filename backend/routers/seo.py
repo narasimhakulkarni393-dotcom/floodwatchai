@@ -18,33 +18,25 @@ def sitemap_xml(db: Session = Depends(get_db)):
     base = settings.site_url.rstrip("/")
     lastmod = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    static_paths = ["/", "/about", "/privacy"]
+    static_paths = ["/", "/methodology", "/about", "/privacy", "/terms", "/contact"]
     districts = db.query(District).order_by(District.slug.asc()).all()
+    paths = static_paths + [f"/district/{d.slug}" for d in districts]
 
     urls = []
-    for path in static_paths:
-        for lang in ("en", "kn"):
-            loc = f"{base}{path}" if lang == "en" else f"{base}{path}?lang=kn"
-            urls.append(
-                f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod>"
-                f"<changefreq>daily</changefreq></url>"
-            )
-
-    for d in districts:
-        for lang in ("en", "kn"):
-            loc = (
-                f"{base}/district/{d.slug}"
-                if lang == "en"
-                else f"{base}/district/{d.slug}?lang=kn"
-            )
-            urls.append(
-                f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod>"
-                f"<changefreq>hourly</changefreq></url>"
-            )
+    for path in paths:
+        en, kn = f"{base}{path}", f"{base}{path}?lang=kn"
+        alts = (
+            f'<xhtml:link rel="alternate" hreflang="en-IN" href="{en}"/>'
+            f'<xhtml:link rel="alternate" hreflang="kn-IN" href="{kn}"/>'
+            f'<xhtml:link rel="alternate" hreflang="x-default" href="{en}"/>'
+        )
+        freq = "hourly" if path.startswith("/district/") or path == "/" else "monthly"
+        for loc in (en, kn):
+            urls.append(f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod><changefreq>{freq}</changefreq>{alts}</url>")
 
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
         + "\n".join(urls)
         + "\n</urlset>\n"
     )
@@ -63,6 +55,8 @@ def robots_txt():
         "Disallow: /dashboard\n"
         "Disallow: /login\n"
         "Disallow: /settings\n"
+        "Disallow: /alerts\n"
+        "Disallow: /offline\n"
         "Disallow: /404\n"
         "Disallow: /500\n"
         f"Sitemap: {base}/sitemap.xml\n"

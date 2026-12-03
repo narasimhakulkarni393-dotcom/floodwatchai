@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="center-page">
+  {% if code %}<p class="code">{{ code }}</p>{% else %}<svg class="icon" style="width:48px;height:48px;color:var(--accent)" aria-hidden="true"><use href="#i-offline"/></svg>{% endif %}
+  <h1 data-i18n="pages.{{ kind }}_h">{{ t('pages.' ~ kind ~ '_h') }}</h1>
+  <p class="muted" data-i18n="pages.{{ kind }}">{{ t('pages.' ~ kind) }}</p>
+  <div class="cta-row" style="justify-content:center"><a class="btn" href="/" data-i18n="pages.go_home">{{ t('pages.go_home') }}</a><a class="btn btn-ghost" href="tel:112">112</a></div>
+</div>
+{% endblock %}

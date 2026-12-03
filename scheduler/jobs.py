@@ -6,14 +6,12 @@ import asyncio
 import json
 import logging
 
-from apscheduler.schedulers.blocking import BlockingScheduler
-
 from backend.config import get_settings
 from backend.database import SessionLocal
 from backend.models import District, RiskSnapshot
 from backend.weather import fetch_district_weather
 from model.predict import predict
-from scheduler.alert_engine import dispatch_alerts_for_district
+from scheduler.alert_engine import LEVEL_RANK, dispatch_digest
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("floodwatch.scheduler")
@@ -25,6 +23,7 @@ async def run_collection_cycle() -> None:
     db = SessionLocal()
     try:
         districts = db.query(District).all()
+        alerts = []
         for d in districts:
             try:
                 raw_features, _ = await fetch_district_weather(
@@ -49,11 +48,12 @@ async def run_collection_cycle() -> None:
                 db.add(snap)
                 db.commit()
 
-                sent = dispatch_alerts_for_district(db, d, level, prob)
-                if sent:
-                    logger.info("District %s: level=%s, alerts_sent=%d", d.slug, level, sent)
+                if LEVEL_RANK.get(level, 0) >= 1:
+                    alerts.append((d, level, prob))
             except Exception as exc:
                 logger.error("Error processing district %s: %s", d.slug, exc)
+        sent = dispatch_digest(db, alerts)
+        logger.info("Cycle done: %d alerting districts, %d digest emails sent", len(alerts), sent)
     finally:
         db.close()
 
@@ -63,6 +63,8 @@ def scheduled_job() -> None:
 
 
 if __name__ == "__main__":
+    from apscheduler.schedulers.blocking import BlockingScheduler  # dev-only dependency
+
     scheduler = BlockingScheduler(timezone="Asia/Kolkata")
     scheduler.add_job(scheduled_job, "interval", minutes=15, id="karnataka_flood_cycle")
     logger.info("Starting FloodWatch Karnataka 15-minute scheduler...")

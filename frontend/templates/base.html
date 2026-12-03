@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="{{ lang }}" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ desc }}">
+{% if noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+{% if verification %}<meta name="google-site-verification" content="{{ verification }}">{% endif %}
+<link rel="canonical" href="{{ canonical }}">
+{% if not noindex %}<link rel="alternate" hreflang="en-IN" href="{{ url_en }}">
+<link rel="alternate" hreflang="kn-IN" href="{{ url_kn }}">
+<link rel="alternate" hreflang="x-default" href="{{ url_en }}">{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ t('brand') }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ site_url }}/static/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="{{ 'kn_IN' if lang == 'kn' else 'en_IN' }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ title }}">
+<meta name="twitter:description" content="{{ desc }}">
+<meta name="twitter:image" content="{{ site_url }}/static/og-image.png">
+<meta name="theme-color" content="#1F4D3A">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<script>(function(){var d=document.documentElement;d.classList.remove('no-js');try{var s=localStorage.getItem('fw_theme');if(s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches))d.dataset.theme='dark';}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{ site_url }}/#org","name":"{{ t('brand') }}","url":"{{ site_url }}/","logo":"{{ site_url }}/static/og-image.png"},{"@type":"WebSite","name":"{{ t('brand') }}","url":"{{ site_url }}/","inLanguage":["en-IN","kn-IN"],"publisher":{"@id":"{{ site_url }}/#org"}}{% block jsonld %}{% endblock %}]}</script>
+</head>
+<body class="has-bottom-nav" data-page="{{ page }}">
+{% include "_icons.html" %}
+<a class="skip-link" href="#main" data-i18n="skip">{{ t('skip') }}</a>
+<div id="progress" aria-hidden="true"></div>
+<header class="site-header" id="header">
+  <div class="container bar">
+    <a class="brand" href="/" aria-label="{{ t('brand') }}, {{ t('nav.home') }}"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg><span>FloodWatch</span></a>
+    <nav class="nav" aria-label="Primary">
+      {% for key, href in [('home','/'),('map','/#map'),('dashboard','/dashboard'),('alerts','/alerts'),('methodology','/methodology'),('about','/about')] %}
+      <a href="{{ href }}" data-i18n="nav.{{ key }}"{% if page == key %} aria-current="page"{% endif %}>{{ t('nav.' ~ key) }}</a>
+      {% endfor %}
+    </nav>
+    <div class="header-tools">
+      <button class="icon-btn" id="lang-btn" type="button" aria-label="{{ t('nav.lang_label') }}" data-i18n-aria="nav.lang_label" lang="{{ 'en' if lang == 'kn' else 'kn' }}"><span data-i18n="nav.lang">{{ t('nav.lang') }}</span></button>
+      <button class="icon-btn" id="theme-btn" type="button" aria-label="{{ t('nav.theme') }}" data-i18n-aria="nav.theme" aria-pressed="false"><svg class="icon theme-light-icon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon theme-dark-icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+      <a class="btn btn-sm" id="account-btn" href="/login" data-auth="out" data-i18n="nav.signin">{{ t('nav.signin') }}</a>
+      <a class="icon-btn" href="/settings" data-auth="in" hidden aria-label="{{ t('nav.settings') }}" data-i18n-aria="nav.settings"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></a>
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="{{ t('nav.menu') }}" data-i18n-aria="nav.menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav container" id="mobile-nav" aria-label="Mobile">
+    {% for key, href in [('methodology','/methodology'),('about','/about'),('settings','/settings')] %}<a href="{{ href }}" data-i18n="nav.{{ key }}">{{ t('nav.' ~ key) }}</a>{% endfor %}
+  </nav>
+</header>
+<div class="notice" role="note"><div class="container"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="notice">{{ t('notice') }}</span></div></div>
+
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="grid grid-4">
+      <div>
+        <a class="brand" href="/"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg><span>FloodWatch</span></a>
+        <p class="muted small" style="margin-top:12px" data-i18n="tagline">{{ t('tagline') }}</p>
+      </div>
+      <div><h2 data-i18n="footer.sitemap">{{ t('footer.sitemap') }}</h2><ul>
+        {% for key, href in [('home','/'),('dashboard','/dashboard'),('methodology','/methodology'),('about','/about')] %}<li><a href="{{ href }}" data-i18n="nav.{{ key }}">{{ t('nav.' ~ key) }}</a></li>{% endfor %}
+      </ul></div>
+      <div><h2 data-i18n="footer.legal">{{ t('footer.legal') }}</h2><ul>
+        {% for key in ['privacy','terms','contact'] %}<li><a href="/{{ key }}" data-i18n="footer.{{ key }}">{{ t('footer.' ~ key) }}</a></li>{% endfor %}
+      </ul></div>
+      <div><h2 data-i18n="footer.data">{{ t('footer.data') }}</h2><ul>
+        {% for a in KI.AUTHORITIES %}<li><a href="{{ a.url }}" rel="noopener" target="_blank">{{ a.name }}</a></li>{% endfor %}
+        <li><a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a></li>
+      </ul></div>
+    </div>
+    <p class="disclaimer small"><span data-i18n="footer.disclaimer">{{ t('footer.disclaimer') }}</span><br><span data-i18n="footer.credit">{{ t('footer.credit') }}</span></p>
+  </div>
+</footer>
+
+<nav class="bottom-nav" aria-label="Quick">
+  {% for key, href, icon in [('home','/','i-home'),('map','/#map','i-map'),('dashboard','/dashboard','i-dash'),('alerts','/alerts','i-bell')] %}
+  <a href="{{ href }}"{% if page == key %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#{{ icon }}"/></svg><span data-i18n="nav.{{ key }}">{{ t('nav.' ~ key) }}</span></a>
+  {% endfor %}
+</nav>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script type="module" src="/js/core.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

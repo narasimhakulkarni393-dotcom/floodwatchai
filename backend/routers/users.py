@@ -1,12 +1,12 @@
 """User profile, Karnataka-validated location, and alert preference endpoints."""
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from backend.auth import get_current_user
 from backend.database import get_db
 from backend.geo_utils import find_karnataka_district
-from backend.models import District, Location, User
+from backend.models import AlertLog, District, Location, User
 from backend.routers.auth_routes import _serialize_user
 from backend.schemas import LocationIn, PreferencesIn, PreferencesOut, UserOut, UserProfileUpdate
 
@@ -115,3 +115,29 @@ def update_preferences(
         cooldown_hours=pref.cooldown_hours,
         unsubscribed=pref.unsubscribed,
     )
+
+
+@router.delete("/locations/{location_id}", response_model=UserOut)
+def remove_location(
+    location_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    loc = next((x for x in user.locations if x.id == location_id), None)
+    if loc is None:
+        raise HTTPException(status_code=404, detail="Location not found")
+    if loc.is_primary:
+        raise HTTPException(status_code=400, detail="Change your primary district instead of removing it")
+    db.delete(loc)
+    db.commit()
+    db.refresh(user)
+    return _serialize_user(user)
+
+
+@router.delete("", status_code=204)
+def delete_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Delete the account and all its data (locations, preferences, alert history)."""
+    db.query(AlertLog).filter(AlertLog.user_id == user.id).delete()
+    db.delete(user)  # locations + preference cascade via ORM
+    db.commit()
+    return Response(status_code=204)

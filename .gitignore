@@ -9,3 +9,10 @@ firebase-service-account.json
 kaggle.json
 .firebase/
 node_modules/
+
+.vercel
+.neon
+.env.local
+render.env.txt
+.env.vercel
+github-cron-secret.txt
