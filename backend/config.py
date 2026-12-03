@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_db_url() -> str:
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/floodwatch_dev.db"
+    return "sqlite:///./floodwatch_dev.db"
 
 
 class Settings(BaseSettings):
@@ -15,7 +22,7 @@ class Settings(BaseSettings):
     secret_key: str = "dev-secret-key-change-in-production"
     allowed_origins: str = "http://localhost:8000,http://127.0.0.1:8000"
 
-    database_url: str = "sqlite:///./floodwatch_dev.db"
+    database_url: str = _default_db_url()
 
     firebase_project_id: str = ""
     firebase_credentials_path: str = ""
