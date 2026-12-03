@@ -1,0 +1,1121 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "bagalkot",
+        "name_en": "Bagalkot",
+        "name_kn": "ಬಾಗಲಕೋಟೆ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.3461,
+              15.835
+            ],
+            [
+              76.0461,
+              15.835
+            ],
+            [
+              76.0461,
+              16.535
+            ],
+            [
+              75.3461,
+              16.535
+            ],
+            [
+              75.3461,
+              15.835
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "ballari",
+        "name_en": "Ballari",
+        "name_kn": "ಬಳ್ಳಾರಿ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.5714,
+              14.7894
+            ],
+            [
+              77.2714,
+              14.7894
+            ],
+            [
+              77.2714,
+              15.4894
+            ],
+            [
+              76.5714,
+              15.4894
+            ],
+            [
+              76.5714,
+              14.7894
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "belagavi",
+        "name_en": "Belagavi",
+        "name_kn": "ಬೆಳಗಾವಿ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.1477,
+              15.4997
+            ],
+            [
+              74.8477,
+              15.4997
+            ],
+            [
+              74.8477,
+              16.1997
+            ],
+            [
+              74.1477,
+              16.1997
+            ],
+            [
+              74.1477,
+              15.4997
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "bengaluru-rural",
+        "name_en": "Bengaluru Rural",
+        "name_kn": "ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ",
+        "zone": "urban_flooding"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.189,
+              12.9346
+            ],
+            [
+              77.889,
+              12.9346
+            ],
+            [
+              77.889,
+              13.6346
+            ],
+            [
+              77.189,
+              13.6346
+            ],
+            [
+              77.189,
+              12.9346
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "bengaluru-urban",
+        "name_en": "Bengaluru Urban",
+        "name_kn": "ಬೆಂಗಳೂರು ನಗರ",
+        "zone": "urban_flooding"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.2446,
+              12.6216
+            ],
+            [
+              77.9446,
+              12.6216
+            ],
+            [
+              77.9446,
+              13.3216
+            ],
+            [
+              77.2446,
+              13.3216
+            ],
+            [
+              77.2446,
+              12.6216
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "bidar",
+        "name_en": "Bidar",
+        "name_kn": "ಬೀದರ್",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.1699,
+              17.5604
+            ],
+            [
+              77.8699,
+              17.5604
+            ],
+            [
+              77.8699,
+              18.2604
+            ],
+            [
+              77.1699,
+              18.2604
+            ],
+            [
+              77.1699,
+              17.5604
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "chamarajanagar",
+        "name_en": "Chamarajanagar",
+        "name_kn": "ಚಾಮರಾಜನಗರ",
+        "zone": "south_interior"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.5937,
+              11.5761
+            ],
+            [
+              77.2937,
+              11.5761
+            ],
+            [
+              77.2937,
+              12.2761
+            ],
+            [
+              76.5937,
+              12.2761
+            ],
+            [
+              76.5937,
+              11.5761
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "chikkaballapura",
+        "name_en": "Chikkaballapura",
+        "name_kn": "ಚಿಕ್ಕಬಳ್ಳಾಪುರ",
+        "zone": "south_interior"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.3815,
+              13.0855
+            ],
+            [
+              78.0815,
+              13.0855
+            ],
+            [
+              78.0815,
+              13.7855
+            ],
+            [
+              77.3815,
+              13.7855
+            ],
+            [
+              77.3815,
+              13.0855
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "chikkamagaluru",
+        "name_en": "Chikkamagaluru",
+        "name_kn": "ಚಿಕ್ಕಮಗಳೂರು",
+        "zone": "malnad"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.422,
+              12.9661
+            ],
+            [
+              76.122,
+              12.9661
+            ],
+            [
+              76.122,
+              13.6661
+            ],
+            [
+              75.422,
+              13.6661
+            ],
+            [
+              75.422,
+              12.9661
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "chitradurga",
+        "name_en": "Chitradurga",
+        "name_kn": "ಚಿತ್ರದುರ್ಗ",
+        "zone": "south_interior"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.048,
+              13.8751
+            ],
+            [
+              76.748,
+              13.8751
+            ],
+            [
+              76.748,
+              14.5751
+            ],
+            [
+              76.048,
+              14.5751
+            ],
+            [
+              76.048,
+              13.8751
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "dakshina-kannada",
+        "name_en": "Dakshina Kannada",
+        "name_kn": "ದಕ್ಷಿಣ ಕನ್ನಡ",
+        "zone": "coastal"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.506,
+              12.5641
+            ],
+            [
+              75.206,
+              12.5641
+            ],
+            [
+              75.206,
+              13.2641
+            ],
+            [
+              74.506,
+              13.2641
+            ],
+            [
+              74.506,
+              12.5641
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "davanagere",
+        "name_en": "Davanagere",
+        "name_kn": "ದಾವಣಗೆರೆ",
+        "zone": "south_interior"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.5718,
+              14.1144
+            ],
+            [
+              76.2718,
+              14.1144
+            ],
+            [
+              76.2718,
+              14.8144
+            ],
+            [
+              75.5718,
+              14.8144
+            ],
+            [
+              75.5718,
+              14.1144
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "dharwad",
+        "name_en": "Dharwad",
+        "name_kn": "ಧಾರವಾಡ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.6578,
+              15.1089
+            ],
+            [
+              75.3578,
+              15.1089
+            ],
+            [
+              75.3578,
+              15.8089
+            ],
+            [
+              74.6578,
+              15.8089
+            ],
+            [
+              74.6578,
+              15.1089
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "gadag",
+        "name_en": "Gadag",
+        "name_kn": "ಗದಗ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2855,
+              15.0815
+            ],
+            [
+              75.9855,
+              15.0815
+            ],
+            [
+              75.9855,
+              15.7815
+            ],
+            [
+              75.2855,
+              15.7815
+            ],
+            [
+              75.2855,
+              15.0815
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "hassan",
+        "name_en": "Hassan",
+        "name_kn": "ಹಾಸನ",
+        "zone": "malnad"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.7504,
+              12.6533
+            ],
+            [
+              76.4504,
+              12.6533
+            ],
+            [
+              76.4504,
+              13.3533
+            ],
+            [
+              75.7504,
+              13.3533
+            ],
+            [
+              75.7504,
+              12.6533
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "haveri",
+        "name_en": "Haveri",
+        "name_kn": "ಹಾವೇರಿ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.0491,
+              14.4451
+            ],
+            [
+              75.7491,
+              14.4451
+            ],
+            [
+              75.7491,
+              15.1451
+            ],
+            [
+              75.0491,
+              15.1451
+            ],
+            [
+              75.0491,
+              14.4451
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "kalaburagi",
+        "name_en": "Kalaburagi",
+        "name_kn": "ಕಲಬುರಗಿ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.4843,
+              16.9797
+            ],
+            [
+              77.1843,
+              16.9797
+            ],
+            [
+              77.1843,
+              17.6797
+            ],
+            [
+              76.4843,
+              17.6797
+            ],
+            [
+              76.4843,
+              16.9797
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "kodagu",
+        "name_en": "Kodagu",
+        "name_kn": "ಕೊಡಗು",
+        "zone": "malnad"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.3882,
+              12.0744
+            ],
+            [
+              76.0882,
+              12.0744
+            ],
+            [
+              76.0882,
+              12.7744
+            ],
+            [
+              75.3882,
+              12.7744
+            ],
+            [
+              75.3882,
+              12.0744
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "kolar",
+        "name_en": "Kolar",
+        "name_kn": "ಕೋಲಾರ",
+        "zone": "south_interior"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.7791,
+              12.7862
+            ],
+            [
+              78.4791,
+              12.7862
+            ],
+            [
+              78.4791,
+              13.4862
+            ],
+            [
+              77.7791,
+              13.4862
+            ],
+            [
+              77.7791,
+              12.7862
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "koppal",
+        "name_en": "Koppal",
+        "name_kn": "ಕೊಪ್ಪಳ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8048,
+              15.0005
+            ],
+            [
+              76.5048,
+              15.0005
+            ],
+            [
+              76.5048,
+              15.7005
+            ],
+            [
+              75.8048,
+              15.7005
+            ],
+            [
+              75.8048,
+              15.0005
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "mandya",
+        "name_en": "Mandya",
+        "name_kn": "ಮಂಡ್ಯ",
+        "zone": "south_interior"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.5451,
+              12.1718
+            ],
+            [
+              77.2451,
+              12.1718
+            ],
+            [
+              77.2451,
+              12.8718
+            ],
+            [
+              76.5451,
+              12.8718
+            ],
+            [
+              76.5451,
+              12.1718
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "mysuru",
+        "name_en": "Mysuru",
+        "name_kn": "ಮೈಸೂರು",
+        "zone": "south_interior"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.2894,
+              11.9458
+            ],
+            [
+              76.9894,
+              11.9458
+            ],
+            [
+              76.9894,
+              12.6458
+            ],
+            [
+              76.2894,
+              12.6458
+            ],
+            [
+              76.2894,
+              11.9458
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "raichur",
+        "name_en": "Raichur",
+        "name_kn": "ರಾಯಚೂರು",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.9939,
+              15.862
+            ],
+            [
+              77.6939,
+              15.862
+            ],
+            [
+              77.6939,
+              16.562
+            ],
+            [
+              76.9939,
+              16.562
+            ],
+            [
+              76.9939,
+              15.862
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "ramanagara",
+        "name_en": "Ramanagara",
+        "name_kn": "ರಾಮನಗರ",
+        "zone": "south_interior"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.9313,
+              12.365
+            ],
+            [
+              77.6313,
+              12.365
+            ],
+            [
+              77.6313,
+              13.065
+            ],
+            [
+              76.9313,
+              13.065
+            ],
+            [
+              76.9313,
+              12.365
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "shivamogga",
+        "name_en": "Shivamogga",
+        "name_kn": "ಶಿವಮೊಗ್ಗ",
+        "zone": "malnad"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2181,
+              13.5799
+            ],
+            [
+              75.9181,
+              13.5799
+            ],
+            [
+              75.9181,
+              14.2799
+            ],
+            [
+              75.2181,
+              14.2799
+            ],
+            [
+              75.2181,
+              13.5799
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "tumakuru",
+        "name_en": "Tumakuru",
+        "name_kn": "ತುಮಕೂರು",
+        "zone": "south_interior"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.7673,
+              12.9879
+            ],
+            [
+              77.4673,
+              12.9879
+            ],
+            [
+              77.4673,
+              13.6879
+            ],
+            [
+              76.7673,
+              13.6879
+            ],
+            [
+              76.7673,
+              12.9879
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "udupi",
+        "name_en": "Udupi",
+        "name_kn": "ಉಡುಪಿ",
+        "zone": "coastal"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.3921,
+              12.9909
+            ],
+            [
+              75.0921,
+              12.9909
+            ],
+            [
+              75.0921,
+              13.6909
+            ],
+            [
+              74.3921,
+              13.6909
+            ],
+            [
+              74.3921,
+              12.9909
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "uttara-kannada",
+        "name_en": "Uttara Kannada",
+        "name_kn": "ಉತ್ತರ ಕನ್ನಡ",
+        "zone": "coastal"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.7797,
+              14.4636
+            ],
+            [
+              74.4797,
+              14.4636
+            ],
+            [
+              74.4797,
+              15.1636
+            ],
+            [
+              73.7797,
+              15.1636
+            ],
+            [
+              73.7797,
+              14.4636
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "vijayapura",
+        "name_en": "Vijayapura",
+        "name_kn": "ವಿಜಯಪುರ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.36,
+              16.4802
+            ],
+            [
+              76.06,
+              16.4802
+            ],
+            [
+              76.06,
+              17.1802
+            ],
+            [
+              75.36,
+              17.1802
+            ],
+            [
+              75.36,
+              16.4802
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "vijayanagara",
+        "name_en": "Vijayanagara",
+        "name_kn": "ವಿಜಯನಗರ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.0409,
+              14.9189
+            ],
+            [
+              76.7409,
+              14.9189
+            ],
+            [
+              76.7409,
+              15.6189
+            ],
+            [
+              76.0409,
+              15.6189
+            ],
+            [
+              76.0409,
+              14.9189
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "yadgir",
+        "name_en": "Yadgir",
+        "name_kn": "ಯಾದಗಿರಿ",
+        "zone": "north_river_basin"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.7876,
+              16.42
+            ],
+            [
+              77.4876,
+              16.42
+            ],
+            [
+              77.4876,
+              17.12
+            ],
+            [
+              76.7876,
+              17.12
+            ],
+            [
+              76.7876,
+              16.42
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

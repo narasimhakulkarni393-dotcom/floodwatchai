@@ -1,0 +1,18 @@
+{
+  "hosting": {
+    "site": "floodwatch-007-c89d8",
+    "public": "frontend",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "cleanUrls": true,
+    "rewrites": [
+      {
+        "source": "/district/**",
+        "destination": "/district.html"
+      }
+    ]
+  }
+}

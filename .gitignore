@@ -1,0 +1,11 @@
+.env
+*.db
+*.sqlite3
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+firebase-service-account.json
+kaggle.json
+.firebase/
+node_modules/
