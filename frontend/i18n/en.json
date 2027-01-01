@@ -72,7 +72,7 @@
     "how_title": "How it works",
     "how": [
       { "t": "Collect", "d": "Every 15 minutes we pull hourly rainfall, soil moisture, temperature and humidity for each district headquarters from Open-Meteo." },
-      { "t": "Analyse", "d": "We compute rolling 24 h, 48 h, 72 h and 7-day rainfall, peak hourly intensity and the season, and combine them with the district's flood zone." },
+      { "t": "Analyse", "d": "We compute rolling 24 h, 48 h, 72 h and 7-day rainfall, and peak hourly intensity, and combine them with soil moisture and the district's flood zone." },
       { "t": "Predict", "d": "A machine-learning model turns those inputs into a flood probability, mapped to Low, Medium or High risk." },
       { "t": "Alert", "d": "When your district reaches your chosen level, we email you once per cycle in English or Kannada, with zone-specific safety steps." }
     ],
@@ -102,7 +102,7 @@
     "contacts_links": "Official sources",
     "model_title": "Model transparency",
     "model_sub": "What the risk model uses, how well it performed in testing, and where it falls short.",
-    "model_uses": "Inputs: rolling rainfall (now, 24 h, 48 h, 72 h, 7 days), peak hourly intensity, soil moisture, temperature, humidity, month and monsoon season, elevation and flood zone.",
+    "model_uses": "Inputs: rolling rainfall (now, 24 h, 48 h, 72 h, 7 days), peak hourly intensity, soil moisture and flood zone. Temperature and humidity are shown but don't affect the risk.",
     "model_metrics": "Latest validation (held-out test set)",
     "model_limits": "Limitations: the current model was trained on simulated data rather than recorded Karnataka floods, does not ingest river gauges or dam releases, and uses one point per district headquarters. Treat its output as an indicator, not a forecast.",
     "model_link": "Read the full methodology",
@@ -271,9 +271,9 @@
   "method": {
     "title": "Methodology",
     "intro": "This page explains exactly what the FloodWatch model does, the data behind it, how it was validated and what it cannot do. Every metric shown comes from the stored validation file.",
-    "data_h": "Data", "data": "Live inputs come from the Open-Meteo forecast API (hourly precipitation, soil moisture 0–7 cm, temperature, relative humidity) at each district headquarters. Static inputs are district elevation and flood zone.",
+    "data_h": "Data", "data": "Live inputs come from the Open-Meteo forecast API (hourly precipitation, soil moisture 0–7 cm, temperature, relative humidity) at each district headquarters. The model uses only the rainfall, soil moisture and the district's flood zone; temperature and humidity are shown for information.",
     "label_h": "Training data and labels", "label": "The current model was trained on a simulated dataset whose flood labels were generated from rainfall rules, not on recorded Karnataka flood events. Its scores therefore show how well it reproduces those rules, not how well it predicts real floods. Replacing this with recorded events (KSNDMC/KSDMA reports, Dartmouth Flood Observatory, EM-DAT) is the next step.",
-    "features_h": "Features", "validation_h": "Validation", "validation": "Time-ordered 80/20 split; metrics below are from the held-out test period at a 0.5 threshold, compared with a logistic-regression baseline.",
+    "features_h": "Features", "validation_h": "Validation", "validation": "Trained on two simulated years and tested on a third, unseen one; metrics below are from that test year at a 0.5 threshold, compared with a logistic-regression baseline.",
     "limits_h": "Limitations",
     "limits": ["Simulated training labels (see above).", "No live river-gauge or dam-release data.", "One point per district headquarters: local cloudbursts and urban waterlogging can be missed.", "Probabilities are not yet calibrated; thresholds (Medium ≥ 0.40, High ≥ 0.70) are not yet cost-optimised."],
     "version_h": "Model version", "model": "Model", "source": "Source file", "baseline": "Logistic baseline",

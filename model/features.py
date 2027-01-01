@@ -15,6 +15,8 @@ FLOOD_ZONES = [
     "south_interior",
 ]
 
+# Only conditions that cause floods. Temperature, humidity and month are left out on purpose:
+# they let the model read a cool, dry winter day as a storm.
 NUMERIC_FEATURES = [
     "rainfall_now_mm",
     "rainfall_24h_mm",
@@ -23,13 +25,6 @@ NUMERIC_FEATURES = [
     "rainfall_7d_mm",
     "rainfall_intensity_max_mmh",
     "soil_moisture",
-    "temperature_c",
-    "humidity_pct",
-    "month",
-    "is_sw_monsoon",
-    "is_ne_monsoon",
-    "elevation_m",
-    "upstream_reservoir_signal",
 ]
 
 FEATURE_COLUMNS = NUMERIC_FEATURES + [f"zone_{z}" for z in FLOOD_ZONES]
@@ -42,32 +37,17 @@ DEFAULT_IMPUTE_VALUES: dict[str, float] = {
     "rainfall_7d_mm": 0.0,
     "rainfall_intensity_max_mmh": 0.0,
     "soil_moisture": 0.25,
-    "temperature_c": 26.0,
-    "humidity_pct": 70.0,
-    "month": 7.0,
-    "elevation_m": 600.0,
-    "upstream_reservoir_signal": 0.0,
 }
 
 
 def build_feature_dict(raw: dict[str, Any]) -> dict[str, float]:
     """Validate, impute, and transform a raw weather+district dict into model features."""
-    month = int(raw.get("month") or DEFAULT_IMPUTE_VALUES["month"])
-    month = max(1, min(12, month))
-
     features: dict[str, float] = {}
     for col in NUMERIC_FEATURES:
-        if col == "month":
-            features[col] = float(month)
-        elif col == "is_sw_monsoon":
-            features[col] = 1.0 if month in (6, 7, 8, 9) else 0.0
-        elif col == "is_ne_monsoon":
-            features[col] = 1.0 if month in (10, 11) else 0.0
-        else:
-            val = raw.get(col)
-            if val is None or (isinstance(val, float) and np.isnan(val)):
-                val = DEFAULT_IMPUTE_VALUES.get(col, 0.0)
-            features[col] = float(val)
+        val = raw.get(col)
+        if val is None or (isinstance(val, float) and np.isnan(val)):
+            val = DEFAULT_IMPUTE_VALUES[col]
+        features[col] = float(val)
 
     zone = str(raw.get("zone", "south_interior")).lower()
     for z in FLOOD_ZONES:

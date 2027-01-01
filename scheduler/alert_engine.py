@@ -116,8 +116,10 @@ def should_send_alert(
     if LEVEL_RANK.get(new_level, 0) > LEVEL_RANK.get(last_sent.level, 0):
         return True
 
-    # Hysteresis: if already High, only re-alert after cooldown if still >= hysteresis_clear
-    if last_sent.level == "High" and probability < settings.hysteresis_clear:
+    # Hysteresis: while a High event is winding down, don't re-alert below hysteresis_clear.
+    # Only for a day: later Medium risk is a new event and must be sent.
+    winding_down = now < last_time + timedelta(hours=24)
+    if winding_down and last_sent.level == "High" and probability < settings.hysteresis_clear:
         return False
 
     cooldown_end = last_time + timedelta(hours=pref.cooldown_hours)

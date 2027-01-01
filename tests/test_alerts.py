@@ -47,3 +47,12 @@ def test_cooldown_and_escalation():
     assert should_send_alert(db, u, d, "High", 0.80, now=now + timedelta(hours=2)) is True
     # After cooldown -> allowed
     assert should_send_alert(db, u, d, "Medium", 0.55, now=now + timedelta(hours=7)) is True
+
+    # Just after a High alert, a falling risk stays quiet; a day later it is a new event
+    high_at = now + timedelta(hours=8)
+    db.add(
+        AlertLog(user_id=u.id, district_id=d.id, level="High", status="sent", created_at=high_at)
+    )
+    db.commit()
+    assert should_send_alert(db, u, d, "Medium", 0.50, now=high_at + timedelta(hours=7)) is False
+    assert should_send_alert(db, u, d, "Medium", 0.50, now=high_at + timedelta(hours=25)) is True

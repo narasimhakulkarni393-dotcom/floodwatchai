@@ -1,15 +1,35 @@
-# ML Methodology & Dataset Selection (`docs/MODEL.md`)
+# Flood risk model
 
-## Dataset Selection Rule
-Every model input feature **must** be obtainable at real-time inference from the **Open-Meteo Forecast API** (and district metadata).
+Gradient boosting (scikit-learn `HistGradientBoostingClassifier`), chosen over a random forest by
+cross-validated log loss on the training years. Code: `model/train.py`, `model/features.py`.
 
-## Kaggle Dataset Evaluation
-When querying Kaggle for India/Karnataka flood datasets (e.g. `kaggle datasets list -s "india flood"` or `"karnataka rainfall"`):
-1. **Rejected — Pure river-gauge / dam-level datasets**: Require live CWC/KSNDMC gauge telemetry not available in Open-Meteo.
-2. **Rejected — Satellite/SAR imagery flood masks**: Require Sentinel-1/2 processing pipelines and cannot run on 15-minute Open-Meteo tabular cycles.
-3. **Selected Primary Pattern — District-level Monsoon Rainfall + Flood Event Inventory**: Joined with **Open-Meteo Historical Archive API** (`era5` / `archive-api.open-meteo.com`) for daily/hourly rainfall, soil moisture, temperature, and humidity at each Karnataka district HQ.
+## Inputs
+Rain now, 24 h, 48 h, 72 h and 7 days, peak hourly rain, soil moisture, and flood zone.
+The model is constrained so that more rain or wetter soil can never lower the risk.
+Temperature, humidity, month and elevation are not used: in the first model they caused High risk on dry days.
 
-## Training & Evaluation
-- **Split**: Time-aware 80/20 split + `TimeSeriesSplit(n_splits=3)` to prevent future leakage.
-- **Class Imbalance**: Handled via `class_weight="balanced"`.
-- **Metric Priority**: **Recall** on the `High` flood class is prioritised to minimize missed flood warnings, alongside Precision, F1, ROC-AUC, and Confusion Matrix.
+## Training data
+**Simulated, not recorded floods.** Three full years of daily weather for 31 districts, labelled by a rainfall
+rule: on wet ground, risk turns Medium near IMD "heavy" rain (64.5 mm/day) and High by "very heavy" (115.6 mm/day).
+The first two years train the model; the third tests it.
+
+## Results on the simulated test year
+Precision 0.753, recall 0.366, F1 0.493, PR-AUC 0.516, ROC-AUC 0.833, Brier 0.026.
+The labels are partly random, so even the exact rule behind them scores recall 0.366 and Brier 0.026.
+Logistic regression does about as well. These numbers say nothing about real floods.
+
+## Check against real weather (Open-Meteo archive, 1 January 2027)
+| Flood | Highest level | Most rain in 24 h in the data |
+|---|---|---|
+| Kodagu, August 2018 | Medium (69%) | 93 mm |
+| Dakshina Kannada, May 2018 | Medium (48%) | 64 mm |
+| Belagavi, August 2019 | Medium (48%) | 66 mm |
+| Uttara Kannada, August 2019 | High (85%) | 101 mm |
+| Uttara Kannada, July 2024 | Medium (65%) | 71 mm |
+| Bengaluru, September 2022 | **Low (missed)** | 15 mm |
+
+Across those six district-years there were 2 warning days between December and mid-May. Six events is a
+sanity check, not a validation. Bengaluru was missed because the weather data shows far less rain than fell.
+
+## Next step
+Train on recorded floods (KSNDMC/KSDMA, Dartmouth Flood Observatory, EM-DAT) and add river and dam data.

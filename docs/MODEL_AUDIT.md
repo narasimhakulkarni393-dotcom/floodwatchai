@@ -1,5 +1,7 @@
 # Model Audit — Stage 0 (2026-12-03)
 
+> Describes the first model. It was replaced on 1 January 2027; see `docs/MODEL.md`.
+
 All numbers come from `docs/results/stage0.json`, produced by `python -m model.audit_stage0`.
 Model audited: `model/artifacts/flood_model.joblib` (selected model: `gradient_boosting`).
 

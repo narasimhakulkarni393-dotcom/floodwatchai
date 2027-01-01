@@ -1,12 +1,12 @@
-"""Stage 0 audit: reproduce current model metrics and compare to baselines.
+"""Measure the saved model against simple baselines.
 
-Run: python -m model.audit_stage0   -> writes docs/results/stage0.json
+Run: python -m model.audit_stage0   -> writes model/artifacts/validation.json
+(docs/results/stage0.json keeps the December 2026 results of the first model.)
 """
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import joblib
 import numpy as np
@@ -25,9 +25,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from model.features import build_feature_dataframe
-from model.train import ARTIFACTS_DIR, generate_karnataka_training_data
+from model.train import ARTIFACTS_DIR, generate_karnataka_training_data, split_index
 
-OUT = Path(__file__).resolve().parents[1] / "docs" / "results" / "stage0.json"
+OUT = ARTIFACTS_DIR / "validation.json"  # served by /api/v1/risk/model/info
 
 
 def season(m: int) -> str:
@@ -50,26 +50,11 @@ def metrics(y, prob, thr=0.5) -> dict:
     return {k: round(float(v), 4) if isinstance(v, float) else v for k, v in out.items()}
 
 
-def oracle_prob(df) -> np.ndarray:
-    """The exact probability the generator used to draw each label (Bayes-optimal ceiling)."""
-    z = df["zone"]
-    zone_bonus = np.where(z.isin(["coastal", "malnad"]), 0.35, np.where(z == "urban_flooding", 0.15, 0.0))
-    score = (
-        0.012 * df.rainfall_24h_mm
-        + 0.005 * df.rainfall_72h_mm
-        + 0.025 * df.rainfall_intensity_max_mmh
-        + 1.8 * np.maximum(0.0, df.soil_moisture - 0.35)
-        + zone_bonus
-        + 0.4 * df.upstream_reservoir_signal
-    )
-    return (1.0 / (1.0 + np.exp(-(score - 2.3)))).to_numpy()
-
-
 def main() -> dict:
     df = generate_karnataka_training_data()
     X = build_feature_dataframe(df.to_dict(orient="records"))
     y = df["flood_event"].to_numpy()
-    split = int(len(df) * 0.8)
+    split = split_index(df)
     tr, te = slice(0, split), slice(split, None)
     dte = df.iloc[te]
 
@@ -82,9 +67,9 @@ def main() -> dict:
     clim = df.iloc[tr].groupby(["district_slug", "month"])["flood_event"].mean()
     fallback = y[tr].mean()
     p_clim = np.array([clim.get((d, m), fallback) for d, m in zip(dte.district_slug, dte.month)])
-    lr = make_pipeline(StandardScaler(), LogisticRegression(class_weight="balanced", max_iter=1000))
+    lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
     p_lr = lr.fit(X.iloc[tr], y[tr]).predict_proba(X.iloc[te])[:, 1]
-    p_oracle = oracle_prob(dte)
+    p_oracle = dte.true_prob.to_numpy()  # the exact rule behind the labels: best possible
 
     res: dict = {
         "data": {
@@ -115,12 +100,7 @@ def main() -> dict:
             if (m := (dte.month.map(season) == s).to_numpy()).any()
         },
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=2), encoding="utf-8")
-    # served copy for /api/v1/risk/model/info (docs/ is not deployed)
-    (Path(__file__).resolve().parent / "artifacts" / "validation.json").write_text(
-        json.dumps(res, indent=2), encoding="utf-8"
-    )
     return res
 
 
