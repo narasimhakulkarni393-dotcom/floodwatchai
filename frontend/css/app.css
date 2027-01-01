@@ -136,13 +136,24 @@ a.tag:hover { color: var(--text); border-color: var(--muted); }
 
 /* Map */
 .map-wrap { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s2); }
-.map-svg { width: 100%; height: auto; display: block; max-height: 640px; }
-.map-svg .district { stroke: var(--surface); stroke-width: 1; cursor: pointer; transition: fill .8s var(--ease), opacity .2s; }
-.map-svg .district:hover, .map-svg .district:focus-visible { opacity: .82; stroke: var(--text); stroke-width: 1.5; outline: none; }
-.map-svg .district.mine { stroke: var(--text); stroke-width: 2.5; }
-.map-svg .pulse { fill: none; stroke: var(--risk-high); stroke-width: 2; animation: pulse 2s ease-out infinite; }
-.map-svg .label { font: 600 9px var(--font-body); fill: var(--text); pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 2.5px; }
-.map-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; box-shadow: var(--shadow); font-size: var(--fs-14); min-width: 180px; display: none; }
+.map-svg { width: 100%; height: auto; display: block; max-height: 760px; }
+.map-svg .land { fill: var(--surface); } /* hides the inner half of the state outline */
+.map-svg .state { fill: none; stroke: var(--text); stroke-width: 4; stroke-linejoin: round; }
+.map-svg .district { fill-opacity: .6; stroke: var(--text); stroke-width: .9; stroke-linejoin: round; cursor: pointer; transition: fill-opacity .2s; }
+.map-svg .district.on { fill-opacity: .95; stroke-width: 2; outline: none; }
+.map-svg .district:focus-visible { outline: none; stroke-width: 3; }
+.map-svg .district.mine { stroke-width: 2.5; }
+.map-svg .town { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; cursor: pointer; transition: r .15s; }
+.map-svg .town.on { r: 6px; fill: var(--text); stroke: var(--surface); }
+.map-svg .pulse { fill: none; stroke: var(--risk-high); stroke-width: 2; pointer-events: none; animation: pulse 2s ease-out infinite; }
+.map-svg .label { font: 600 9.5px var(--font-body); fill: var(--text); pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 2.5px; stroke-linejoin: round; }
+.map-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; box-shadow: var(--shadow); font-size: var(--fs-14); width: 250px; display: none; }
+.map-tip p { margin: 4px 0 0; }
+.map-tip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.map-tip dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 8px 0; }
+.map-tip dt { color: var(--muted); } .map-tip dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.map-credit { margin: 4px 0 0; font-size: var(--fs-12); text-align: right; }
+@media (max-width: 480px) { .map-svg .label { display: none; } .map-svg .town { r: 5px; } .map-svg .town.on { r: 8px; } }
 .legend { display: flex; flex-wrap: wrap; gap: var(--s2); font-size: var(--fs-14); margin-top: var(--s2); align-items: center; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid var(--border); }

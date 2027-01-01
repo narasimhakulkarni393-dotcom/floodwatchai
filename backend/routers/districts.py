@@ -1,6 +1,6 @@
 """Districts listing and GeoJSON endpoints."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
@@ -17,5 +17,6 @@ def list_districts(db: Session = Depends(get_db)):
 
 
 @router.get("/districts/geojson")
-def get_districts_geojson():
+def get_districts_geojson(response: Response):
+    response.headers["Cache-Control"] = "public, max-age=86400"
     return load_karnataka_geojson()

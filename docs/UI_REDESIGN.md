@@ -29,4 +29,4 @@
 5. **Gmail**: rotate the app password you pasted in chat earlier, then update `SMTP_PASSWORD` in Vercel.
 6. **Contact page**: add your project repository or contact email to `pages.contact` in both i18n files if you want a link there.
 7. **Lighthouse**: run Chrome DevTools → Lighthouse on `/` and `/district/kodagu` (mobile). This was not measured from here.
-8. **District boundaries**: `geo/karnataka_districts.geojson` holds rough rectangles. For a realistic map, replace it with simplified real boundaries (same `slug` property). The SVG renderer handles Polygon and MultiPolygon as they are.
+8. **District boundaries**: done. `geo/karnataka_districts.geojson` now holds real OpenStreetMap boundaries; rebuild it with `scripts/build_district_map.py`.

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -18,7 +17,6 @@ KARNATAKA_BBOX = {
 }
 
 GEOJSON_PATH = Path(__file__).resolve().parents[1] / "geo" / "karnataka_districts.geojson"
-DISTRICTS_JSON_PATH = Path(__file__).resolve().parents[1] / "data" / "karnataka_districts.json"
 
 
 @lru_cache(maxsize=1)
@@ -34,12 +32,6 @@ def _district_polygons() -> list[tuple[str, Any]]:
         (feat["properties"]["slug"], shape(feat["geometry"]))
         for feat in geojson.get("features", [])
     ]
-
-
-@lru_cache(maxsize=1)
-def _district_centers() -> list[dict[str, Any]]:
-    with open(DISTRICTS_JSON_PATH, encoding="utf-8") as f:
-        return json.load(f)
 
 
 def is_in_karnataka_bbox(lat: float, lon: float) -> bool:
@@ -60,25 +52,6 @@ def find_karnataka_district(lat: float, lon: float) -> str | None:
         if poly.contains(pt) or poly.touches(pt):
             return slug
 
-    # Fallback: if inside Karnataka bbox but between simplified polygon borders,
-    # check if within 45 km of any Karnataka district HQ.
-    nearest_slug = None
-    nearest_dist = float("inf")
-    for d in _district_centers():
-        dist = _haversine_km(lat, lon, d["lat"], d["lon"])
-        if dist < nearest_dist:
-            nearest_dist = dist
-            nearest_slug = d["slug"]
-
-    if nearest_dist <= 45.0:
-        return nearest_slug
-    return None
-
-
-def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    r = 6371.0
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp = math.radians(lat2 - lat1)
-    dl = math.radians(lon2 - lon1)
-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    # Borders are simplified to about 400 m, so accept points up to about 1 km outside one.
+    slug, poly = min(_district_polygons(), key=lambda item: item[1].distance(pt))
+    return slug if poly.distance(pt) <= 0.01 else None

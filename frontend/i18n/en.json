@@ -62,7 +62,7 @@
     "stat_alerts": "Alerts sent this week",
     "scene_label": "Animated illustration of rain falling on rising water; the water level reflects the current statewide risk.",
     "map_title": "Live Karnataka risk map",
-    "map_sub": "Each district is coloured by its latest flood risk. Hover or tap a district for details; select it to open the district page.",
+    "map_sub": "Each district is coloured by its latest flood risk, and each dot is its main town. Point at or tap a district for details; select it to open the district page.",
     "map_rain24": "24 h rain",
     "map_open": "Open district page",
     "legend": "Legend",

@@ -45,8 +45,8 @@
       <span class="health" id="health"><span class="dot"></span><span data-health-text>{{ t('loading') }}</span></span></div>
     <div class="grid grid-main">
       <div class="map-wrap reveal">
-        <svg class="map-svg" id="ka-map" viewBox="0 0 600 700" role="group" aria-label="{{ t('home.map_title') }}"><text x="300" y="350" text-anchor="middle" class="muted">{{ t('loading') }}</text></svg>
-        <div class="map-tip" id="map-tip" role="tooltip"></div>
+        <svg class="map-svg" id="ka-map" viewBox="0 0 460 700" role="group" aria-label="{{ t('home.map_title') }}"><text x="230" y="350" text-anchor="middle" class="muted">{{ t('loading') }}</text></svg>
+        <div class="map-tip" id="map-tip" role="tooltip"></div><p class="map-credit">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors</p>
         <div class="legend" aria-label="{{ t('home.legend') }}">
           {% for l in ['Low','Medium','High','none'] %}{{ badge(l if l != 'none' else None, t) }}{% endfor %}
         </div>
